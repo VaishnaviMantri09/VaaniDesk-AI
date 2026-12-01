@@ -1,0 +1,38 @@
+# --- OS ---
+.DS_Store
+
+# --- Environment files: commit only the *.example templates ---
+.env
+.env.*
+!.env.example
+
+# --- Secrets / credentials ---
+*.pem
+*service-account*.json
+*-credentials.json
+
+# --- Frontend (Node / Next.js) ---
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+.vercel
+
+# --- Backend (Python) ---
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
