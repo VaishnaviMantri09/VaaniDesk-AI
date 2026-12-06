@@ -1,0 +1,388 @@
+import "server-only";
+
+import type { AssistantSession } from "@/lib/domain/assistant";
+
+/*
+ * FICTIONAL SAMPLE DATA. Recorded example conversations. No audio exists, no microphone was used,
+ * and every assistant action is typed `execution: "simulated"`: nothing here was performed
+ * against a real system. Hindi and Marathi text should be reviewed by a native speaker before
+ * any public demo.
+ *
+ * Designed picture at SAMPLE_NOW, locked by tests:
+ *   6 sessions; languages mr-IN 2, hi-IN 2, en-IN 2
+ *   today (1 Dec): SES-0103..0106 → 4 sessions (mr-IN 2, hi-IN 1, en-IN 1), 1 escalated (SES-0104)
+ *   outcomes: resolved 4, escalated 1, abandoned 1
+ */
+
+export const assistantSessions: AssistantSession[] = [
+  {
+    id: "SES-0101",
+    memberId: "TM-01",
+    title: "Out-of-stock check",
+    language: "en-IN",
+    channel: "voice",
+    startedAt: "2026-11-29T16:10:00+05:30",
+    endedAt: "2026-11-29T16:13:00+05:30",
+    outcome: "resolved",
+    messages: [
+      {
+        id: "SES-0101-1",
+        role: "user",
+        language: "en-IN",
+        text: "Which products are out of stock right now?",
+        translation: null,
+        at: "2026-11-29T16:10:05+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0101-2",
+        role: "assistant",
+        language: "en-IN",
+        text: "Two products are out of stock: copper wire 1.5 sq mm (WC-CU15-90) and MCB 32 A double pole (SG-MCB-32D).",
+        translation: null,
+        at: "2026-11-29T16:10:09+05:30",
+        action: {
+          kind: "stock-lookup",
+          refs: [
+            { kind: "product", id: "PRD-001" },
+            { kind: "product", id: "PRD-010" },
+          ],
+          summary: "Looked up stock levels in the sample inventory.",
+          execution: "simulated",
+        },
+      },
+      {
+        id: "SES-0101-3",
+        role: "user",
+        language: "en-IN",
+        text: "Which open orders need the copper wire?",
+        translation: null,
+        at: "2026-11-29T16:11:20+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0101-4",
+        role: "assistant",
+        language: "en-IN",
+        text: "Order SO-0419 for Bhosale Electrical Works (dispatch DSP-1043) includes 30 coils. It is scheduled for tomorrow morning.",
+        translation: null,
+        at: "2026-11-29T16:11:26+05:30",
+        action: {
+          kind: "dispatch-status",
+          refs: [
+            { kind: "dispatch", id: "DSP-1043" },
+            { kind: "product", id: "PRD-001" },
+          ],
+          summary: "Checked scheduled dispatches that include the product.",
+          execution: "simulated",
+        },
+      },
+    ],
+  },
+  {
+    id: "SES-0102",
+    memberId: "TM-07",
+    title: "Mehta Lighting House order query",
+    language: "hi-IN",
+    channel: "voice",
+    startedAt: "2026-11-30T10:05:00+05:30",
+    endedAt: "2026-11-30T10:07:00+05:30",
+    outcome: "abandoned",
+    messages: [
+      {
+        id: "SES-0102-1",
+        role: "user",
+        language: "hi-IN",
+        text: "मेहता लाइटिंग हाउस का पिछला ऑर्डर कहाँ तक पहुँचा?",
+        translation: "How far has Mehta Lighting House's last order got?",
+        at: "2026-11-30T10:05:10+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0102-2",
+        role: "assistant",
+        language: "hi-IN",
+        text: "मेहता लाइटिंग हाउस का पिछला डिस्पैच DSP-1037, 28 नवंबर को डिलीवर हो चुका है। क्या आप किसी नए ऑर्डर के बारे में जानना चाहते हैं?",
+        translation:
+          "Mehta Lighting House's last dispatch, DSP-1037, was delivered on 28 November. Do you want to know about a new order?",
+        at: "2026-11-30T10:05:16+05:30",
+        action: {
+          kind: "dispatch-status",
+          refs: [{ kind: "dispatch", id: "DSP-1037" }],
+          summary: "Looked up the customer's most recent dispatch.",
+          execution: "simulated",
+        },
+      },
+    ],
+  },
+  {
+    id: "SES-0103",
+    memberId: "TM-06",
+    title: "Fan regulator complaint from Nagpur",
+    language: "mr-IN",
+    channel: "voice",
+    startedAt: "2026-12-01T08:30:00+05:30",
+    endedAt: "2026-12-01T08:34:00+05:30",
+    outcome: "resolved",
+    messages: [
+      {
+        id: "SES-0103-1",
+        role: "user",
+        language: "mr-IN",
+        text: "नागपूर इलेक्ट्रिक पॉइंटकडून तक्रार आली आहे. 30 नोव्हेंबरला दिलेले फॅन रेग्युलेटर स्पीड 2 आणि 3 वर आवाज करतात.",
+        translation:
+          "A complaint has come in from Nagpur Electric Point. The fan regulators delivered on 30 November make a noise at speeds 2 and 3.",
+        at: "2026-12-01T08:30:10+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0103-2",
+        role: "assistant",
+        language: "mr-IN",
+        text: "नागपूर इलेक्ट्रिक पॉइंटला 30 नोव्हेंबरला डिस्पॅच DSP-1040 मधून 80 फॅन रेग्युलेटर पाठवले होते. या तक्रारीसाठी तिकिटाचा मसुदा तयार करू का?",
+        translation:
+          "Nagpur Electric Point received 80 fan regulators on 30 November in dispatch DSP-1040. Shall I prepare a ticket draft for this complaint?",
+        at: "2026-12-01T08:30:18+05:30",
+        action: {
+          kind: "dispatch-status",
+          refs: [
+            { kind: "dispatch", id: "DSP-1040" },
+            { kind: "product", id: "PRD-016" },
+          ],
+          summary: "Found the delivery the complaint refers to.",
+          execution: "simulated",
+        },
+      },
+      {
+        id: "SES-0103-3",
+        role: "user",
+        language: "mr-IN",
+        text: "हो, मध्यम प्राधान्य ठेव आणि मला नियुक्त कर.",
+        translation: "Yes, keep it at medium priority and assign it to me.",
+        at: "2026-12-01T08:31:02+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0103-4",
+        role: "assistant",
+        language: "mr-IN",
+        text: "तिकिटाचा मसुदा तयार आहे: 'फॅन रेग्युलेटरचा आवाज', मध्यम प्राधान्य, स्नेहा कुलकर्णी यांना नियुक्त. कृपया तपासून जतन करा.",
+        translation:
+          "The ticket draft is ready: 'Fan regulator noise', medium priority, assigned to Sneha Kulkarni. Please review and save it.",
+        at: "2026-12-01T08:31:10+05:30",
+        action: {
+          kind: "ticket-draft",
+          refs: [{ kind: "ticket", id: "TKT-2048" }],
+          summary: "Prepared a ticket draft for review; a team member then saved it as TKT-2048.",
+          execution: "simulated",
+        },
+      },
+    ],
+  },
+  {
+    id: "SES-0104",
+    memberId: "TM-03",
+    title: "Copper wire stock and a delayed order",
+    language: "mr-IN",
+    channel: "voice",
+    startedAt: "2026-12-01T09:12:00+05:30",
+    endedAt: "2026-12-01T09:16:00+05:30",
+    outcome: "escalated",
+    messages: [
+      {
+        id: "SES-0104-1",
+        role: "user",
+        language: "mr-IN",
+        text: "1.5 स्क्वेअर एमएम कॉपर वायरचा स्टॉक किती आहे?",
+        translation: "How much stock is there of 1.5 sq mm copper wire?",
+        at: "2026-12-01T09:12:05+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0104-2",
+        role: "assistant",
+        language: "mr-IN",
+        text: "1.5 स्क्वेअर एमएम कॉपर वायर (WC-CU15-90) सध्या स्टॉकमध्ये नाही. रीऑर्डर लेव्हल 40 कॉइल आहे.",
+        translation: "1.5 sq mm copper wire (WC-CU15-90) is currently out of stock. The reorder level is 40 coils.",
+        at: "2026-12-01T09:12:11+05:30",
+        action: {
+          kind: "stock-lookup",
+          refs: [{ kind: "product", id: "PRD-001" }],
+          summary: "Looked up the product's stock in the sample inventory.",
+          execution: "simulated",
+        },
+      },
+      {
+        id: "SES-0104-3",
+        role: "user",
+        language: "mr-IN",
+        text: "भोसले इलेक्ट्रिकलची ऑर्डर यामुळे अडकली आहे का?",
+        translation: "Is Bhosale Electrical's order stuck because of this?",
+        at: "2026-12-01T09:13:00+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0104-4",
+        role: "assistant",
+        language: "mr-IN",
+        text: "हो. ऑर्डर SO-0419 (डिस्पॅच DSP-1043) मध्ये या वायरच्या 30 कॉइल आहेत आणि ती काल संध्याकाळी 6 वाजेपर्यंत पोहोचायला हवी होती. हे सुपरवायझरकडे पाठवू का?",
+        translation:
+          "Yes. Order SO-0419 (dispatch DSP-1043) includes 30 coils of this wire and was due by 6 pm yesterday. Shall I send this to a supervisor?",
+        at: "2026-12-01T09:13:08+05:30",
+        action: {
+          kind: "dispatch-status",
+          refs: [
+            { kind: "dispatch", id: "DSP-1043" },
+            { kind: "product", id: "PRD-001" },
+          ],
+          summary: "Checked dispatches waiting on the product.",
+          execution: "simulated",
+        },
+      },
+      {
+        id: "SES-0104-5",
+        role: "user",
+        language: "mr-IN",
+        text: "हो, राहुल सरांकडे पाठव.",
+        translation: "Yes, send it to Rahul sir.",
+        at: "2026-12-01T09:15:20+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0104-6",
+        role: "assistant",
+        language: "mr-IN",
+        text: "राहुल देशमुख यांच्यासाठी तातडीचे एस्कलेशन तयार केले आहे.",
+        translation: "An urgent escalation has been prepared for Rahul Deshmukh.",
+        at: "2026-12-01T09:15:30+05:30",
+        action: {
+          kind: "escalation",
+          refs: [{ kind: "escalation", id: "ESC-0031" }],
+          summary: "Prepared an escalation for supervisor review (sample record ESC-0031).",
+          execution: "simulated",
+        },
+      },
+    ],
+  },
+  {
+    id: "SES-0105",
+    memberId: "TM-02",
+    title: "Return policy for damaged MCBs",
+    language: "hi-IN",
+    channel: "voice",
+    startedAt: "2026-12-01T10:02:00+05:30",
+    endedAt: "2026-12-01T10:04:00+05:30",
+    outcome: "resolved",
+    messages: [
+      {
+        id: "SES-0105-1",
+        role: "user",
+        language: "hi-IN",
+        text: "ख़राब MCB वापस लेने की पॉलिसी क्या है? ख़रीद 10 दिन पहले हुई थी।",
+        translation: "What is the policy for taking back damaged MCBs? The purchase was 10 days ago.",
+        at: "2026-12-01T10:02:04+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0105-2",
+        role: "assistant",
+        language: "hi-IN",
+        text: "रिटर्न पॉलिसी (KB-003) के अनुसार, ख़राब माल डिलीवरी के 7 दिनों के अंदर इनवॉइस के साथ लौटाया जा सकता है। 7 दिनों के बाद रिटर्न के लिए सुपरवाइज़र की मंज़ूरी ज़रूरी है।",
+        translation:
+          "Under the returns policy (KB-003), damaged goods can be returned within 7 days of delivery with the invoice. Returns after 7 days need a supervisor's approval.",
+        at: "2026-12-01T10:02:12+05:30",
+        action: {
+          kind: "knowledge-answer",
+          refs: [{ kind: "knowledge", id: "KB-003" }],
+          summary: "Answered from the returns and replacement policy.",
+          execution: "simulated",
+        },
+      },
+      {
+        id: "SES-0105-3",
+        role: "user",
+        language: "hi-IN",
+        text: "ठीक है। इसके लिए प्रिया जी की मंज़ूरी लेनी होगी।",
+        translation: "Okay. This will need Priya ji's approval.",
+        at: "2026-12-01T10:03:10+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0105-4",
+        role: "assistant",
+        language: "hi-IN",
+        text: "टिकट TKT-2047 के लिए मालिक की मंज़ूरी का एस्कलेशन ESC-0033 पहले से खुला है।",
+        translation: "An escalation for the owner's approval, ESC-0033, is already open for ticket TKT-2047.",
+        at: "2026-12-01T10:03:16+05:30",
+        action: null,
+      },
+    ],
+  },
+  {
+    id: "SES-0106",
+    memberId: "TM-01",
+    title: "Today's dispatches",
+    language: "en-IN",
+    channel: "voice",
+    startedAt: "2026-12-01T11:10:00+05:30",
+    endedAt: "2026-12-01T11:12:00+05:30",
+    outcome: "resolved",
+    messages: [
+      {
+        id: "SES-0106-1",
+        role: "user",
+        language: "en-IN",
+        text: "Which dispatches are due today?",
+        translation: null,
+        at: "2026-12-01T11:10:03+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0106-2",
+        role: "assistant",
+        language: "en-IN",
+        text: "Four active dispatches are due today: DSP-1045, DSP-1047, DSP-1048 and DSP-1049. DSP-1047 to Sai Hardware Mart was due at 10:00 and is running late.",
+        translation: null,
+        at: "2026-12-01T11:10:10+05:30",
+        action: {
+          kind: "dispatch-status",
+          refs: [
+            { kind: "dispatch", id: "DSP-1045" },
+            { kind: "dispatch", id: "DSP-1047" },
+            { kind: "dispatch", id: "DSP-1048" },
+            { kind: "dispatch", id: "DSP-1049" },
+          ],
+          summary: "Listed active dispatches promised for today.",
+          execution: "simulated",
+        },
+      },
+      {
+        id: "SES-0106-3",
+        role: "user",
+        language: "en-IN",
+        text: "And the copper wire order?",
+        translation: null,
+        at: "2026-12-01T11:11:00+05:30",
+        action: null,
+      },
+      {
+        id: "SES-0106-4",
+        role: "assistant",
+        language: "en-IN",
+        text: "DSP-1043 for Bhosale Electrical Works is still waiting for 1.5 sq mm copper wire, which is out of stock. It was escalated to Rahul Deshmukh this morning (ESC-0031).",
+        translation: null,
+        at: "2026-12-01T11:11:07+05:30",
+        action: {
+          kind: "dispatch-status",
+          refs: [
+            { kind: "dispatch", id: "DSP-1043" },
+            { kind: "product", id: "PRD-001" },
+            { kind: "escalation", id: "ESC-0031" },
+          ],
+          summary: "Checked the delayed dispatch and its open escalation.",
+          execution: "simulated",
+        },
+      },
+    ],
+  },
+];

@@ -1,0 +1,158 @@
+{
+  "SES-0101": {
+    "src": "/audio/samples/SES-0101.m4a",
+    "duration": 28.92,
+    "segments": [
+      {
+        "messageId": "SES-0101-1",
+        "start": 0.3,
+        "end": 2.74
+      },
+      {
+        "messageId": "SES-0101-2",
+        "start": 3.34,
+        "end": 15.62
+      },
+      {
+        "messageId": "SES-0101-3",
+        "start": 16.22,
+        "end": 18.58
+      },
+      {
+        "messageId": "SES-0101-4",
+        "start": 19.18,
+        "end": 28.62
+      }
+    ]
+  },
+  "SES-0102": {
+    "src": "/audio/samples/SES-0102.m4a",
+    "duration": 13.52,
+    "segments": [
+      {
+        "messageId": "SES-0102-1",
+        "start": 0.3,
+        "end": 3.38
+      },
+      {
+        "messageId": "SES-0102-2",
+        "start": 3.98,
+        "end": 13.22
+      }
+    ]
+  },
+  "SES-0103": {
+    "src": "/audio/samples/SES-0103.m4a",
+    "duration": 34.24,
+    "segments": [
+      {
+        "messageId": "SES-0103-1",
+        "start": 0.3,
+        "end": 7.66
+      },
+      {
+        "messageId": "SES-0103-2",
+        "start": 8.26,
+        "end": 19.38
+      },
+      {
+        "messageId": "SES-0103-3",
+        "start": 19.98,
+        "end": 23.66
+      },
+      {
+        "messageId": "SES-0103-4",
+        "start": 24.26,
+        "end": 33.94
+      }
+    ]
+  },
+  "SES-0104": {
+    "src": "/audio/samples/SES-0104.m4a",
+    "duration": 38.84,
+    "segments": [
+      {
+        "messageId": "SES-0104-1",
+        "start": 0.3,
+        "end": 3.5
+      },
+      {
+        "messageId": "SES-0104-2",
+        "start": 4.1,
+        "end": 14.3
+      },
+      {
+        "messageId": "SES-0104-3",
+        "start": 14.9,
+        "end": 18.22
+      },
+      {
+        "messageId": "SES-0104-4",
+        "start": 18.82,
+        "end": 31.46
+      },
+      {
+        "messageId": "SES-0104-5",
+        "start": 32.06,
+        "end": 34.1
+      },
+      {
+        "messageId": "SES-0104-6",
+        "start": 34.7,
+        "end": 38.54
+      }
+    ]
+  },
+  "SES-0105": {
+    "src": "/audio/samples/SES-0105.m4a",
+    "duration": 34.08,
+    "segments": [
+      {
+        "messageId": "SES-0105-1",
+        "start": 0.3,
+        "end": 5.14
+      },
+      {
+        "messageId": "SES-0105-2",
+        "start": 5.74,
+        "end": 19.5
+      },
+      {
+        "messageId": "SES-0105-3",
+        "start": 20.1,
+        "end": 23.38
+      },
+      {
+        "messageId": "SES-0105-4",
+        "start": 23.98,
+        "end": 33.78
+      }
+    ]
+  },
+  "SES-0106": {
+    "src": "/audio/samples/SES-0106.m4a",
+    "duration": 33.56,
+    "segments": [
+      {
+        "messageId": "SES-0106-1",
+        "start": 0.3,
+        "end": 2.1
+      },
+      {
+        "messageId": "SES-0106-2",
+        "start": 2.7,
+        "end": 16.78
+      },
+      {
+        "messageId": "SES-0106-3",
+        "start": 17.38,
+        "end": 19.18
+      },
+      {
+        "messageId": "SES-0106-4",
+        "start": 19.78,
+        "end": 33.26
+      }
+    ]
+  }
+}

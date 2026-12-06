@@ -1,0 +1,334 @@
+[
+  {
+    "send": null,
+    "receive": [
+      {
+        "type": "ready",
+        "session_id": "LIVE-7463BB94",
+        "mode": "offline",
+        "accepts": [
+          "text"
+        ],
+        "max_session_seconds": 600,
+        "input_sample_rate": 16000,
+        "output_sample_rate": 24000
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "text",
+      "text": "stock of copper wire 2.5"
+    },
+    "receive": [
+      {
+        "type": "transcript",
+        "role": "user",
+        "text": "stock of copper wire 2.5"
+      },
+      {
+        "type": "tool",
+        "name": "check_product_stock",
+        "outcome": "found"
+      },
+      {
+        "type": "transcript",
+        "role": "assistant",
+        "text": "Copper wire 2.5 sq mm FR, 90 m coil (WC-CU25-90): 64 coils available, in stock. Reorder level is 40 coils."
+      },
+      {
+        "type": "turn_complete"
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "text",
+      "text": "What is the return window?"
+    },
+    "receive": [
+      {
+        "type": "transcript",
+        "role": "user",
+        "text": "What is the return window?"
+      },
+      {
+        "type": "tool",
+        "name": "search_company_documents",
+        "outcome": "found"
+      },
+      {
+        "type": "transcript",
+        "role": "assistant",
+        "text": "According to \"Returns and replacement policy\" (Exceptions): Returns outside the 7-day window need supervisor approval. Refunds or credit notes above ₹25,000 need the owner's approval. Source: /knowledge/KB-003#exceptions"
+      },
+      {
+        "type": "turn_complete"
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "text",
+      "text": "received 20 coils of 2.5 copper wire, supplier delivery"
+    },
+    "receive": [
+      {
+        "type": "transcript",
+        "role": "user",
+        "text": "received 20 coils of 2.5 copper wire, supplier delivery"
+      },
+      {
+        "type": "tool",
+        "name": "propose_stock_update",
+        "outcome": "needs_confirmation"
+      },
+      {
+        "type": "pending_action",
+        "action": {
+          "action_id": "ACT-F83A2DEE",
+          "kind": "stock_update",
+          "readback": "Record stock received: 20 coils of Copper wire 2.5 sq mm FR, 90 m coil (WC-CU25-90). Stock goes from 64 coils to 84 coils. Reason: supplier delivery.",
+          "details": {
+            "product_id": "PRD-002",
+            "sku": "WC-CU25-90",
+            "product_name": "Copper wire 2.5 sq mm FR, 90 m coil",
+            "unit": "coil",
+            "adjustment": "received",
+            "quantity": 20,
+            "reason": "supplier delivery",
+            "previous_qty": 64,
+            "resulting_qty": 84,
+            "status_before": "in-stock",
+            "status_after": "in-stock"
+          },
+          "expires_at": "2026-12-05T19:57:44.115584+05:30"
+        }
+      },
+      {
+        "type": "transcript",
+        "role": "assistant",
+        "text": "Record stock received: 20 coils of Copper wire 2.5 sq mm FR, 90 m coil (WC-CU25-90). Stock goes from 64 coils to 84 coils. Reason: supplier delivery. Shall I go ahead? Please say yes or no."
+      },
+      {
+        "type": "turn_complete"
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "confirm_action",
+      "action_id": "ACT-F83A2DEE"
+    },
+    "receive": [
+      {
+        "type": "action_resolved",
+        "action_id": "ACT-F83A2DEE",
+        "outcome": "executed",
+        "result": {
+          "outcome": "executed",
+          "action_id": "ACT-F83A2DEE",
+          "kind": "stock_update",
+          "record_id": "ADJ-0001",
+          "execution": "local-demo",
+          "summary": "Copper wire 2.5 sq mm FR, 90 m coil: stock changed from 64 coils to 84 coils",
+          "effects": [
+            "Stock update ADJ-0001 saved in the local demo store.",
+            "The sample catalogue and any real inventory system were not changed."
+          ],
+          "confirmed_via": "button"
+        }
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "text",
+      "text": "reorder 100 coils of 4 sq mm wire"
+    },
+    "receive": [
+      {
+        "type": "transcript",
+        "role": "user",
+        "text": "reorder 100 coils of 4 sq mm wire"
+      },
+      {
+        "type": "tool",
+        "name": "propose_workflow",
+        "outcome": "needs_confirmation"
+      },
+      {
+        "type": "pending_action",
+        "action": {
+          "action_id": "ACT-9C49881B",
+          "kind": "workflow",
+          "readback": "Raise a reorder request for 100 coils of Copper wire 4 sq mm FR, 90 m coil (WC-CU40-90). Current stock is 18 coils (low stock), reorder level 20 coils.",
+          "details": {
+            "workflow": "reorder_request",
+            "product_id": "PRD-003",
+            "sku": "WC-CU40-90",
+            "product_name": "Copper wire 4 sq mm FR, 90 m coil",
+            "unit": "coil",
+            "quantity": 100,
+            "note": null,
+            "available_qty": 18,
+            "reorder_level": 20
+          },
+          "expires_at": "2026-12-05T19:57:44.117920+05:30"
+        }
+      },
+      {
+        "type": "transcript",
+        "role": "assistant",
+        "text": "Raise a reorder request for 100 coils of Copper wire 4 sq mm FR, 90 m coil (WC-CU40-90). Current stock is 18 coils (low stock), reorder level 20 coils. Shall I go ahead? Please say yes or no."
+      },
+      {
+        "type": "turn_complete"
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "cancel_action",
+      "action_id": "ACT-9C49881B"
+    },
+    "receive": [
+      {
+        "type": "action_resolved",
+        "action_id": "ACT-9C49881B",
+        "outcome": "cancelled",
+        "result": {
+          "outcome": "cancelled",
+          "action_id": "ACT-9C49881B",
+          "reason": "cancelled"
+        }
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "text",
+      "text": "report MCB 32 A out of stock"
+    },
+    "receive": [
+      {
+        "type": "transcript",
+        "role": "user",
+        "text": "report MCB 32 A out of stock"
+      },
+      {
+        "type": "tool",
+        "name": "propose_workflow",
+        "outcome": "needs_confirmation"
+      },
+      {
+        "type": "pending_action",
+        "action": {
+          "action_id": "ACT-6115ABF6",
+          "kind": "workflow",
+          "readback": "Report MCB 32 A, double pole (SG-MCB-32D) as out of stock to the operations manager. Current stock is 0 pieces (out of stock), reorder level 60 pieces.",
+          "details": {
+            "workflow": "report_out_of_stock",
+            "product_id": "PRD-010",
+            "sku": "SG-MCB-32D",
+            "product_name": "MCB 32 A, double pole",
+            "unit": "pcs",
+            "quantity": null,
+            "note": null,
+            "available_qty": 0,
+            "reorder_level": 60
+          },
+          "expires_at": "2026-12-05T19:57:44.119947+05:30"
+        }
+      },
+      {
+        "type": "transcript",
+        "role": "assistant",
+        "text": "Report MCB 32 A, double pole (SG-MCB-32D) as out of stock to the operations manager. Current stock is 0 pieces (out of stock), reorder level 60 pieces. Shall I go ahead? Please say yes or no."
+      },
+      {
+        "type": "turn_complete"
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "text",
+      "text": "yes"
+    },
+    "receive": [
+      {
+        "type": "transcript",
+        "role": "user",
+        "text": "yes"
+      },
+      {
+        "type": "tool",
+        "name": "confirm_pending_action",
+        "outcome": "executed"
+      },
+      {
+        "type": "action_resolved",
+        "action_id": "ACT-6115ABF6",
+        "outcome": "executed",
+        "result": {
+          "outcome": "executed",
+          "action_id": "ACT-6115ABF6",
+          "kind": "workflow",
+          "record_id": "WF-0001",
+          "execution": "simulated",
+          "summary": "Out-of-stock report for MCB 32 A, double pole to the operations manager",
+          "effects": [
+            "Report WF-0001 placed in the local demo outbox for the operations manager.",
+            "No message was sent to anyone."
+          ],
+          "confirmed_via": "voice"
+        }
+      },
+      {
+        "type": "transcript",
+        "role": "assistant",
+        "text": "Done. Out-of-stock report for MCB 32 A, double pole to the operations manager. Report WF-0001 placed in the local demo outbox for the operations manager. No message was sent to anyone."
+      },
+      {
+        "type": "turn_complete"
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "confirm_action",
+      "action_id": "ACT-00000000"
+    },
+    "receive": [
+      {
+        "type": "error",
+        "code": "action_not_pending",
+        "message": "That action is no longer awaiting a reply."
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "audio_start"
+    },
+    "receive": [
+      {
+        "type": "error",
+        "code": "audio_not_supported",
+        "message": "Offline mode takes typed messages only, not speech."
+      }
+    ]
+  },
+  {
+    "send": {
+      "type": "end"
+    },
+    "receive": [
+      {
+        "type": "ended",
+        "reason": "client_ended"
+      }
+    ]
+  }
+]

@@ -34,8 +34,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         openapi_url="/openapi.json" if docs_enabled else None,
     )
 
-    # Note: CORS applies to HTTP only. WebSocket endpoints must validate the Origin
-    # header themselves when they are introduced.
+    # Note: CORS applies to HTTP only. WebSocket endpoints validate the Origin header
+    # themselves (see app/api/routes/voice.py).
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_allowed_origins,

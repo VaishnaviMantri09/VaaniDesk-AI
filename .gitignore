@@ -36,3 +36,5 @@ dist/
 .ruff_cache/
 .coverage
 htmlcov/
+# Local demo data written by the live assistant (also ignored by its own .gitignore)
+backend/.demo-data/

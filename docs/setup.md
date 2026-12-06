@@ -155,7 +155,8 @@ asyncio.run(main())'
 # {"status":"ok","service":"VaaniDesk API",…}
 ```
 
-In the browser, http://localhost:3000 should show the **Backend API** card with an **Online**
+In the browser, http://localhost:3000/settings should show the **Backend API** card (under
+**System status**) with an **Online**
 badge, service name, version, and environment. **Unreachable** means the backend is not running,
 `NEXT_PUBLIC_API_BASE_URL` is wrong, or the frontend origin is missing from `CORS_ALLOWED_ORIGINS`.
 

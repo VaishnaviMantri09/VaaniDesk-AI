@@ -12,6 +12,8 @@ dependencies = [
     "uvicorn[standard]>=0.55",
     "pydantic>=2.14,<3.0",
     "pydantic-settings>=2.16,<3.0",
+    # Gemini Live (LIVE_VOICE_MODE=gemini). Imported only when a Gemini session opens.
+    "google-genai>=3.7,<4.0",
 ]
 
 [project.optional-dependencies]
@@ -34,6 +36,12 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I", "B", "UP", "SIM", "ASYNC", "RUF"]
+# Word lists read best as one space-separated string.
+ignore = ["SIM905"]
+
+[tool.ruff.lint.per-file-ignores]
+# Generated copy of the frontend SOP text; lines are kept verbatim for the parity test.
+"app/services/knowledge_data.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"

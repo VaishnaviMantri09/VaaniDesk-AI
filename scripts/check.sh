@@ -13,6 +13,7 @@ echo "==> backend: pytest";        .venv/bin/pytest
 cd "$ROOT/frontend"
 echo "==> frontend: eslint";       npm run lint
 echo "==> frontend: typecheck";    npm run typecheck
+echo "==> frontend: tests";        npm test
 echo "==> frontend: build";        npm run build
 
 echo "==> All checks passed."

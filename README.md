@@ -2,8 +2,26 @@
 
 Voice-first AI assistant built on Google Gemini.
 
-> **Status: Phase 0 — project scaffold.** Both applications run locally with health checks,
-> configuration, and tooling in place. No Gemini integration or business features yet.
+> **Status: Phase 1, Milestone 9 — knowledge base.** Design system, responsive app shell, a
+> typed, read-only sample dataset (fictional business "Sharma Traders") served through an async
+> data-access layer, an interactive `/assistant` workspace that **replays recorded sample
+> conversations** (Marathi, Hindi, English) through a simulated voice session, an operations
+> dashboard at `/dashboard` whose figures are all derived from that dataset, an inventory module
+> at `/inventory` (search, filters, product pages and **simulated** stock adjustments), a
+> dispatch module at `/dispatches` (search, filters, dispatch pages with a lifecycle view and
+> **simulated** status changes), a support ticket queue at `/tickets` (search, filters, ticket
+> pages, **simulated** status changes and owner assignments, with resolution blocked while an
+> escalation awaits a supervisor), and a supervisor escalation queue at `/supervisor` (search,
+> filters, escalation pages and **simulated** acknowledge, resolve and dismiss decisions, made by the
+> signed-in sample owner, on behalf of the assigned supervisor where needed), and a **read-only**
+> knowledge base at `/knowledge` (search, category and owner filters, SOP pages with linkable sections,
+> and the recorded conversations whose answers cite each SOP; review status is shown as not tracked
+> because the sample SOPs record no review dates). Simulated changes live only in the current browser
+> tab. Built on the Phase 0 scaffold. No microphone access, audio, Gemini
+> integration or real mutations yet; all operational data is sample data, and every assistant
+> action, stock adjustment, dispatch status change, ticket update and escalation decision is
+> labelled as simulated. No courier, customer, supervisor, team member or warehouse is ever
+> contacted.
 
 ## Tech stack
 
@@ -39,7 +57,9 @@ cd vaanidesk
 
 Then open:
 
-- Frontend: http://localhost:3000 — the **Backend API** card should show **Online**
+- Frontend: http://localhost:3000 (landing page) and http://localhost:3000/dashboard (app)
+- Backend connectivity: http://localhost:3000/settings — the **Backend API** card under
+  **System status** should show **Online**
 - Backend API docs: http://localhost:8000/docs
 
 Full step-by-step instructions (including manual setup without the scripts) are in
@@ -56,6 +76,7 @@ Full step-by-step instructions (including manual setup without the scripts) are 
 | Backend tests                | `cd backend && .venv/bin/pytest`                              |
 | Backend lint / format / types | `cd backend && .venv/bin/ruff check . && .venv/bin/ruff format . && .venv/bin/mypy app tests` |
 | Frontend only (dev)          | `cd frontend && npm run dev`                                  |
+| Frontend tests (Vitest)      | `cd frontend && npm test`                                     |
 | Frontend lint / types / build | `cd frontend && npm run lint && npm run typecheck && npm run build` |
 
 ## Health endpoints
@@ -69,5 +90,7 @@ Full step-by-step instructions (including manual setup without the scripts) are 
 
 ## Documentation
 
+- [docs/demo-readiness.md](docs/demo-readiness.md) — **start here for the demo:** what is real, local demo or
+  missing; the paid Gemini voice test procedure; the demo script; claims to keep labelled "planned"
 - [docs/setup.md](docs/setup.md) — prerequisites, every setup command, configuration reference, verification, troubleshooting
 - [docs/architecture.md](docs/architecture.md) — structure, layering conventions, rendering model, deployment notes, roadmap
