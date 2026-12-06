@@ -2,8 +2,9 @@
 demo store.
 
 Every write is re-checked here against everything already saved (and any installed reference
-records, which only tests have; ``services/reference_data.py``), with the same rules as the frontend (``lib/domain/{dispatches,tickets,supervisor}.ts``), so a stale
-tab or a hand-made request cannot save an impossible change. The record and its webhook
+records, which only tests have; ``services/reference_data.py``), with the same rules as the
+frontend (``lib/domain/{dispatches,tickets,supervisor}.ts``), so a stale tab or a hand-made
+request cannot save an impossible change. The record and its webhook
 delivery entry are saved in one transaction; sending the webhook happens afterwards
 (``services/webhooks.py``), so a delivery failure never loses the record.
 """
@@ -226,9 +227,7 @@ def dispatch_change_problems(state: DemoStoreState, request: DispatchChangeReque
     record_src = _find_dispatch(state, request.dispatch_id)
     current = current_dispatch_status(state, request.dispatch_id)
     if record_src is None or current is None:
-        raise OperationRejected(
-            [f"Dispatch {request.dispatch_id} was not found."], missing=True
-        )
+        raise OperationRejected([f"Dispatch {request.dispatch_id} was not found."], missing=True)
     if current != request.previous_status:
         raise OperationRejected(
             [

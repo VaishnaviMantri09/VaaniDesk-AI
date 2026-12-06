@@ -58,8 +58,8 @@ cd vaanidesk
 Then open:
 
 - Frontend: http://localhost:3000 (landing page) and http://localhost:3000/dashboard (app)
-- Backend connectivity: http://localhost:3000/settings — the **Backend API** card under
-  **System status** should show **Online**
+- Live assistant: http://localhost:3000/assistant/live (talks to the backend over a WebSocket)
+- Backend connectivity: http://localhost:8000/health should return `{"status":"ok"}`
 - Backend API docs: http://localhost:8000/docs
 
 Full step-by-step instructions (including manual setup without the scripts) are in

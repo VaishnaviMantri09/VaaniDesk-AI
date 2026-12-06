@@ -108,8 +108,7 @@ frontend/
     │   ├── (app)/          product: layout (SimulationSessionProvider + AppShell) + one folder per
     │   │                   module  →  /dashboard, /assistant, /inventory (+ /inventory/[productId]),
     │   │                   /dispatches (+ /dispatches/[dispatchId]), /tickets (+ /tickets/[ticketId]),
-    │   │                   /knowledge (+ /knowledge/[articleId]), /supervisor (+ /supervisor/[escalationId]),
-    │   │                   /settings
+    │   │                   /knowledge (+ /knowledge/[articleId]), /supervisor (+ /supervisor/[escalationId])
     │   ├── manifest.ts     PWA web app manifest (/manifest.webmanifest)
     │   ├── api/health/     frontend liveness route
     │   ├── favicon.ico, apple-icon.png
@@ -118,15 +117,15 @@ frontend/
     │   ├── ui/             shadcn/ui primitives (generated via `npx shadcn add`)
     │   ├── layout/         app chrome: AppShell, AppSidebar, AppTopbar, MobileNav, MobileTabBar,
     │   │                   SidebarNav, NavigationItem, PageHeader, brand, workspace/user identity
-    │   ├── shared/         reusable page building blocks: PageContainer, SectionHeader, IconButton,
-    │   │                   ModulePlaceholder, SampleDataBadge, DatasetSummary, StatusBadge, StatTile,
+    │   ├── shared/         reusable page building blocks: PageContainer, IconButton,
+    │   │                   SampleDataBadge, StatusBadge,
     │   │                   SimulatedTag, dialog-surface (modal class names shared by every dialog),
     │   │                   dialog-form (FieldError, describedBy, inputClass, Arrow, firstVisible,
     │   │                   NoteField, useFlowFocus),
     │   │                   CustomerCard, RelatedLink
     │   ├── simulation/     the tab's simulated-change session: SimulationSessionProvider (four
     │   │                   ledgers + hooks) and SimulatedChangesNotice (counts + reset)
-    │   ├── dashboard/      operations dashboard: DashboardView, KPI cards, attention list, overview
+    │   ├── dashboard/      Home screen: DashboardView, HomeAssistantCard, HomeRecentActivity;
     │   │                   panels; DashboardLive (client) applies all four simulated-change ledgers
     │   ├── inventory/      inventory module: InventoryWorkspace, ProductList, ProductStockPanel,
     │   │                   ProductRelatedRecords (+ LiveProductRelatedRecords), StockAdjustmentDialog,
@@ -143,7 +142,7 @@ frontend/
     │   │                   ArticleFacts, ArticleCitations, SameCategoryArticles, article badges
     │   ├── voice/          voice assistant workspace (client): VoiceWorkspace, SessionSetup,
     │   │                   VoiceStage, Transcript, useVoiceReplay
-    │   └── system/         infrastructure UI (BackendStatus, shown on /settings)
+    │   └── system/         integration and webhook status panels (not mounted on a page yet)
     └── lib/
         ├── site.ts         app identity shared by metadata, manifest and brand UI
         ├── navigation.ts   route registry (title, short label, description, icon) — single source
@@ -254,36 +253,22 @@ lib/voice/                     pure: session-machine · replay-script · replay-
 - **Demo-only control.** "Simulate a connection error" renders only outside production builds
   (`next dev`, tests); Next.js inlines `NODE_ENV`, so production bundles do not contain it.
 
-### Operations dashboard (`/dashboard`)
+### Home (`/dashboard`)
 
 ```
-app/(app)/dashboard/page.tsx     server: getDashboardSummary() + listProducts() + listDispatches()
-                                 + listCustomers() + workspace + member
+app/(app)/dashboard/page.tsx     server: workspace + member + listProducts() (product names)
         ▼  plain props
-components/dashboard/            DashboardLive (client): applies this tab's simulated stock adjustments
-                                 with withInventory() and dispatch status changes with
-                                 withDispatches(), then renders DashboardView → KpiCard ×6,
-                                 AttentionList, DispatchOverview, SupportOverview, InventoryOverview,
-                                 AssistantActivity; buildKpis() picks values, tone, copy and link
+components/dashboard/            DashboardLive (client): adds the simulated-changes notice, then
+                                 renders DashboardView → welcome + Demo mode badge,
+                                 HomeAssistantCard (Start talking, typed fallback, example commands),
+                                 four quick actions, HomeRecentActivity
 ```
 
-- **Rendering.** `DashboardView` is presentational and stateless. `DashboardLive` is the one client
-  boundary: with all ledgers empty it renders the server summary unchanged (the markup is
-  byte-identical, tested), so the page still prerenders as static HTML. Each non-empty ledger
-  recomputes only its own parts: `withInventory` (products), `withDispatches` (dispatch figures and
-  the delayed-dispatch attention group, at the summary's `asOf`), `withTickets` (ticket figures and
-  the priority-ticket attention group) and `withEscalations` (escalation figures and the escalation
-  attention group). Tests prove every composition order (all 24 for four ledgers) equals
-  `summarizeDashboard()` on the adjusted records, including 400 seeded random four-ledger sessions.
-
-- **One source of figures.** Every number comes from `DashboardSummary`, which
-  `summarizeDashboard()` derives with the same summary functions the module pages use. The UI does
-  no business calculation (bar widths are display proportions only).
-- **Needs attention** is ranked in the domain and rendered as-is (the UI never sorts or filters):
-  all unresolved escalations, then out-of-stock products, then delayed dispatches, then open
-  high-or-urgent tickets; within a group, highest priority first, then oldest / most overdue. Each
-  item carries priority, status, customer/record context and (for dispatches) minutes overdue. The
-  list size per group equals the matching KPI (tested).
+- **Recent activity.** `HomeRecentActivity` lists only real recorded actions: changes saved in the
+  backend's local demo store (`loadBackendActivity`) and this tab's simulated changes. With neither,
+  it shows an empty state; it never presents sample records as activity.
+- `lib/domain/dashboard.ts` and `lib/data/dashboard.ts` (the earlier KPI dashboard's summary
+  functions) are still covered by tests but no page uses them.
 - **Links.** `recordHref(ref)` in `lib/navigation.ts` gives a record's destination: its own page
   where the module has record pages (products → `/inventory/PRD-…`, dispatches → `/dispatches/DSP-…`,
   tickets → `/tickets/TKT-…`, escalations → `/supervisor/ESC-…` since Milestone 8), otherwise the
@@ -644,7 +629,7 @@ step (verified). End-to-end tests must use visibility-aware queries (`getByRole`
 - Server Components by default. Add `"use client"` only to leaf components that need state,
   effects, or browser APIs (microphone, WebSocket).
 - Backend calls go through `lib/api/`. Add one module per backend resource with types that mirror
-  the backend schemas, as `lib/api/health.ts` does.
+  the backend schemas, as `lib/api/operations.ts` does.
 - Pages and components read operational data only through `lib/data/` (see *Data layer*), never
   from `lib/mock/` directly.
 

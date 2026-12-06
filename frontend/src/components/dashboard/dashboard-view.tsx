@@ -67,6 +67,14 @@ export function DashboardView({ workspace, member, productNames, notice, initial
             VaaniDesk is your voice-first AI assistant for inventory, field updates, and business information.
           </p>
         </div>
+        <p
+          data-demo-mode=""
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground"
+        >
+          <span className="text-foreground">{`${workspace.name}, ${workspace.city}`}</span>
+          <span aria-hidden="true">·</span>
+          <span>Demo mode</span>
+        </p>
       </header>
 
       {notice}
@@ -103,6 +111,8 @@ export function DashboardView({ workspace, member, productNames, notice, initial
           })}
         </ul>
       </section>
+
+      <HomeRecentActivity productNames={productNames} initialItems={initialActivity} />
     </div>
   );
 }

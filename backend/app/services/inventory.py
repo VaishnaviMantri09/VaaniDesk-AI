@@ -2,8 +2,9 @@
 
 Pure lookups over the products they are given (the assistant passes
 ``field_updates.current_products``: products saved in the local store, with confirmed stock updates
-applied): no I/O, no network calls, and no way to change a record. The stock-status rule and the search rule mirror the frontend's
-``getStockStatus`` and ``filterProducts`` (``frontend/src/lib/domain/inventory.ts``).
+applied): no I/O, no network calls, and no way to change a record. The stock-status rule and the
+search rule mirror the frontend's ``getStockStatus`` and ``filterProducts``
+(``frontend/src/lib/domain/inventory.ts``).
 
 The assistant's tools use ``match_products``: the strict frontend rule first, then, only when
 that finds nothing, a lenient pass for spoken phrasing (``spoken_terms``).

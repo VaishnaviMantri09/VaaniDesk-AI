@@ -5,6 +5,15 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings, get_settings
 from app.main import create_app
+from app.services.reference_data import ReferenceData, installed
+from tests.fixture_data import FIXTURE_DATA
+
+
+@pytest.fixture(autouse=True)
+def fixture_records() -> Iterator[ReferenceData]:
+    """Every test runs against the fixed fixture records and clock; the app ships with none."""
+    with installed(FIXTURE_DATA) as data:
+        yield data
 
 
 @pytest.fixture

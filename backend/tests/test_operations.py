@@ -162,9 +162,9 @@ def test_dispatch_is_created_listed_fetched_and_updated(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("overrides", "fragment"),
     [
-        ({"customer_id": "CUS-999"}, "Choose a customer"),
+        ({"customer_id": "CUS-999"}, "Choose a saved customer"),
         ({"order_ref": "ORD-123"}, "start with SO-"),
-        ({"items": [{"product_id": "PRD-999", "quantity": 5}]}, "not in the sample catalogue"),
+        ({"items": [{"product_id": "PRD-999", "quantity": 5}]}, "is not in the inventory"),
         (
             {
                 "items": [
@@ -259,7 +259,7 @@ def test_dispatch_change_is_saved_and_survives_a_restart(tmp_path: Path) -> None
         (
             {"dispatch_id": "DSP-9999", "previous_status": "packed", "new_status": "in-transit"},
             404,
-            "not in the sample data",
+            "was not found",
         ),
         (
             {"dispatch_id": "DSP-1043", "previous_status": "scheduled", "new_status": "delivered"},
@@ -339,13 +339,13 @@ def test_ticket_is_created_listed_and_fetched(tmp_path: Path) -> None:
 @pytest.mark.parametrize(
     ("overrides", "fragment"),
     [
-        ({"customer_id": "CUS-999"}, "Choose a customer"),
+        ({"customer_id": "CUS-999"}, "Choose a saved customer"),
         ({"subject": "   "}, "Enter a subject"),
         ({"subject": "x" * 121}, "120 characters"),
         ({"summary": "!!"}, "Describe the issue"),
         ({"assignee_id": "TM-04"}, "support team member"),
         ({"dispatch_id": "DSP-1036"}, "different customer"),
-        ({"dispatch_id": "DSP-0000"}, "not in the sample data"),
+        ({"dispatch_id": "DSP-0000"}, "was not found"),
     ],
 )
 def test_ticket_validation(tmp_path: Path, overrides: dict[str, Any], fragment: str) -> None:

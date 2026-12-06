@@ -95,11 +95,16 @@ def silence(seconds: float) -> bytes:
 
 def main(sessions_path: str) -> None:
     sessions = json.loads(Path(sessions_path).read_text())
-    client = genai.Client(vertexai=True, project=env_value("GOOGLE_CLOUD_PROJECT"), location="global")
+    client = genai.Client(
+        vertexai=True, project=env_value("GOOGLE_CLOUD_PROJECT"), location="global"
+    )
     lines = [(s["id"], m) for s in sessions for m in s["messages"]]
     with ThreadPoolExecutor(max_workers=6) as pool:
         audio = list(
-            pool.map(lambda item: speak(client, item[1]["text"], item[1]["language"], item[1]["role"]), lines)
+            pool.map(
+                lambda item: speak(client, item[1]["text"], item[1]["language"], item[1]["role"]),
+                lines,
+            )
         )
     by_message = {m["id"]: pcm for (_, m), pcm in zip(lines, audio, strict=True)}
 
@@ -113,7 +118,13 @@ def main(sessions_path: str) -> None:
                 pcm += silence(GAP_SECONDS)
             start = len(pcm) / 2 / RATE
             pcm += by_message[message["id"]]
-            segments.append({"messageId": message["id"], "start": round(start, 2), "end": round(len(pcm) / 2 / RATE, 2)})
+            segments.append(
+                {
+                    "messageId": message["id"],
+                    "start": round(start, 2),
+                    "end": round(len(pcm) / 2 / RATE, 2),
+                }
+            )
         pcm += silence(LEAD_SECONDS)
 
         with tempfile.TemporaryDirectory() as tmp:
@@ -125,7 +136,8 @@ def main(sessions_path: str) -> None:
                 wav.writeframes(bytes(pcm))
             out = AUDIO_DIR / f"{session['id']}.m4a"
             subprocess.run(
-                ["afconvert", "-f", "m4af", "-d", "aac", "-b", "64000", str(wav_path), str(out)], check=True
+                ["afconvert", "-f", "m4af", "-d", "aac", "-b", "64000", str(wav_path), str(out)],
+                check=True,
             )
         manifest[session["id"]] = {
             "src": f"/audio/samples/{session['id']}.m4a",

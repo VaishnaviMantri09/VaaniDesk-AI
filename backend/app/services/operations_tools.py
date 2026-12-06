@@ -750,9 +750,9 @@ def _related(state: DemoStoreState, escalation: ReferenceEscalation, spoken: str
     if number is not None:
         return escalation.source_id in (f"DSP-{number}", f"TKT-{number}", f"SES-{number:04d}")
     customer = resolve_customer(spoken, state)
-    return customer.found is not None and customer_name(
-        customer.found, state
-    ) in escalation_about(escalation)
+    return customer.found is not None and customer_name(customer.found, state) in escalation_about(
+        escalation
+    )
 
 
 def find_escalations(arguments: object, state: DemoStoreState) -> dict[str, object]:

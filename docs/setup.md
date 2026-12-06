@@ -155,10 +155,9 @@ asyncio.run(main())'
 # {"status":"ok","service":"VaaniDesk API",…}
 ```
 
-In the browser, http://localhost:3000/settings should show the **Backend API** card (under
-**System status**) with an **Online**
-badge, service name, version, and environment. **Unreachable** means the backend is not running,
-`NEXT_PUBLIC_API_BASE_URL` is wrong, or the frontend origin is missing from `CORS_ALLOWED_ORIGINS`.
+In the browser, http://localhost:3000/assistant/live connects to the backend. If it cannot
+connect, the backend is not running, `NEXT_PUBLIC_API_BASE_URL` is wrong, or the frontend origin is
+missing from `CORS_ALLOWED_ORIGINS`.
 
 ## 7. Quality checks
 
@@ -221,7 +220,7 @@ and generated placeholder brand icons (`public/icons/*`, `src/app/apple-icon.png
 | Symptom | Fix |
 | ------- | --- |
 | `Address already in use` on 8000/3000 | Find the process: `lsof -nP -iTCP:8000 -sTCP:LISTEN`, stop it, or use `BACKEND_PORT`/`FRONTEND_PORT` |
-| Status card shows **Unreachable** | Confirm `curl localhost:8000/health` works; check `NEXT_PUBLIC_API_BASE_URL` and `CORS_ALLOWED_ORIGINS`; restart `npm run dev` after editing `.env.local` |
+| Live assistant cannot reach the backend | Confirm `curl localhost:8000/health` works; check `NEXT_PUBLIC_API_BASE_URL` and `CORS_ALLOWED_ORIGINS`; restart `npm run dev` after editing `.env.local` |
 | `Python 3.12+ required` | Install a newer Python and run `PYTHON=/path/to/python3.12 ./scripts/setup.sh` (delete `backend/.venv` first if it was created with an older Python) |
 | `ModuleNotFoundError: app` | Run uvicorn/pytest from inside `backend/`, or reinstall with `pip install -e ".[dev]"` |
 | `frontend/AGENTS.md` reappears after deleting it | Expected — `next dev` regenerates it. It points coding agents at the version-matched docs in `node_modules/next/dist/docs/`. Keep it committed |

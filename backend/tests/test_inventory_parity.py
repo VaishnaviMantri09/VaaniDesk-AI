@@ -137,7 +137,10 @@ def test_backend_inventory_matches_frontend_sample_records() -> None:
 
 
 def test_backend_category_labels_match_frontend() -> None:
-    assert dict(PRODUCT_CATEGORY_LABELS) == _frontend_category_labels()
+    # "other" is backend-only: it lets people save products outside the six sample categories.
+    backend = {k: v for k, v in PRODUCT_CATEGORY_LABELS.items() if k != "other"}
+    assert backend == _frontend_category_labels()
+    assert PRODUCT_CATEGORY_LABELS["other"] == "Other"
 
 
 # --- The parser itself: strict, so drift cannot hide behind a parsing gap ---

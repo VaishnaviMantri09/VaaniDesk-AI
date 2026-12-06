@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search } from "lucide-react";
 
 import { ProductList } from "@/components/inventory/product-list";
 import { SimulatedAdjustmentsNotice } from "@/components/inventory/simulated-adjustments-notice";
@@ -11,7 +11,7 @@ import {
   useAdjustDialogHandle,
 } from "@/components/inventory/stock-adjustment-dialog";
 import { useAdjustedProducts, useStockAdjustments } from "@/components/inventory/stock-adjustments";
-import { Button } from "@/components/ui/button";
+import { ClearFiltersButton, OperationsResultBar } from "@/components/operations/filter-controls";
 import type { ProductId } from "@/lib/domain/common";
 import {
   filterProducts,
@@ -112,12 +112,7 @@ export function InventoryWorkspace({ products }: { products: readonly Product[] 
               ))}
             </select>
 
-            {filtering && (
-              <Button type="button" variant="outline" size="lg" onClick={clearFilters} className="h-11 shrink-0 px-3">
-                <X aria-hidden="true" className="size-4" />
-                Clear
-              </Button>
-            )}
+            {filtering && <ClearFiltersButton onClick={clearFilters} />}
           </div>
         </div>
 
@@ -159,6 +154,7 @@ export function InventoryWorkspace({ products }: { products: readonly Product[] 
             })}
           </div>
 
+          <OperationsResultBar shown={visible.length} total={summary.totalProducts} noun="products" />
         </div>
       </form>
 

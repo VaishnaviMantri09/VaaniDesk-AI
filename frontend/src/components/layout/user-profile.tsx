@@ -1,5 +1,5 @@
 import type { NavLayout } from "@/components/layout/navigation-item";
-import { TEAM_ROLE_LABELS, type TeamMember } from "@/lib/domain/workspace";
+import type { TeamMember } from "@/lib/domain/workspace";
 import { cn } from "@/lib/utils";
 
 type UserAvatarProps = {
