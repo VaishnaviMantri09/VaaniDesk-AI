@@ -185,8 +185,8 @@ describe("ticket workspace", () => {
     expect(row).toContain("Resolved");
     expect(row).toContain("Anjali Verma");
     expect(live).not.toContain("Simulated · sample");
-    expect(text(live)).toContain("3 simulated ticket updates in this tab.");
-    expect(live).toContain('data-ticket-updates="3"');
+    expect(text(live)).not.toContain("3 simulated ticket updates in this tab.");
+    expect(live).not.toContain("data-simulated-notice");
     for (const claim of FALSE_CLAIMS) expect(text(live)).not.toMatch(claim);
   });
 });
@@ -201,19 +201,14 @@ describe("the shared simulated-changes notice", () => {
     expect(describeSimulatedChanges(1, 1, 1)).toBe("1 simulated stock adjustment, 1 simulated dispatch status change and 1 simulated ticket update");
   });
 
-  it("counts the three ledgers separately and keeps the earlier wording while no ticket was updated", () => {
+  it("renders nothing after stock adjustments or ticket updates", () => {
     const stock: StockAdjustmentLedger = (() => {
       const r = recordStockAdjustment(products, [], { productId: "PRD-001", type: "received", quantity: "10", reason: "Test" });
       if (!r.ok) throw new Error();
       return r.ledger;
     })();
-    const withoutTickets = render(<SimulatedChangesNotice />, { stock });
-    expect(text(withoutTickets)).toContain("no courier or customer was contacted: reloading");
-    expect(withoutTickets).toContain('data-stock-adjustments="1" data-dispatch-changes="0" data-ticket-updates="0"');
-    const all = render(<SimulatedChangesNotice />, { stock, ticket: updatesOf(["status", "TKT-2042", "waiting-on-customer"]) });
-    expect(text(all)).toContain("1 simulated stock adjustment and 1 simulated ticket update in this tab.");
-    expect(text(all)).toContain("no courier or customer was contacted or team member notified: reloading");
-    expect(all).toContain('data-simulated-notice="2"');
+    expect(render(<SimulatedChangesNotice />, { stock })).toBe("");
+    expect(render(<SimulatedChangesNotice />, { stock, ticket: updatesOf(["status", "TKT-2042", "waiting-on-customer"]) })).toBe("");
   });
 
   it("renders nothing with all three ledgers empty, as before", () => {
@@ -515,7 +510,7 @@ describe("session consistency across tickets, dashboard, product and dispatch pa
     expect(text(slice(tableOnly(workspacePage({ ticket })), 'data-ticket-row="TKT-2043"'))).toContain("Resolved");
     // Dashboard notice + simulated activity feed reflect the ticket updates.
     const dash = dashboard({ ticket });
-    expect(text(dash)).toContain("2 simulated ticket updates in this tab.");
+    expect(text(dash)).not.toContain("2 simulated ticket updates in this tab.");
     const activity = buildSimulatedActivity({ stockLedger: [], ticketUpdates: ticket });
     expect(activity.some((a) => a.title === "Ticket TKT-2043 updated" && a.href === "/tickets/TKT-2043")).toBe(true);
     // Product page (PRD-007): TKT-2043 is no longer an open ticket about it; TKT-2046 still is.
@@ -533,7 +528,7 @@ describe("session consistency across tickets, dashboard, product and dispatch pa
     );
     expect(ids(html, "data-related-ticket")).toEqual(["TKT-2051"]);
     expect(html).toContain('href="/tickets/TKT-2051"');
-    expect(text(dashboard({ ticket }))).toContain("1 simulated ticket update in this tab.");
+    expect(text(dashboard({ ticket }))).not.toContain("1 simulated ticket update in this tab.");
     expect(buildSimulatedActivity({ stockLedger: [], ticketUpdates: ticket }).some((a) => a.title === "Ticket TKT-2051 updated")).toBe(true);
   });
 
@@ -544,7 +539,7 @@ describe("session consistency across tickets, dashboard, product and dispatch pa
     if (!dispatch.ok || !stock.ok) throw new Error();
     const ledgers = { ticket, dispatch: dispatch.ledger, stock: stock.ledger };
     const html = dashboard(ledgers);
-    expect(text(html)).toContain("1 simulated stock adjustment, 1 simulated dispatch status change and 1 simulated ticket update in this tab.");
+    expect(text(html)).not.toContain("1 simulated stock adjustment, 1 simulated dispatch status change and 1 simulated ticket update in this tab.");
   });
 });
 

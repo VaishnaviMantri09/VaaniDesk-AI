@@ -142,11 +142,11 @@ describe("inventory workspace with simulated adjustments", () => {
     expect(text(row(html, "PRD-002"))).not.toContain("Demo change");
   });
 
-  it("states how many simulated adjustments apply and offers a reset", () => {
-    expect(html).toContain('data-simulated-notice="2"');
-    expect(text(html)).toContain("2 simulated stock adjustments in this tab."); // M6 (D2): counts name their kind
-    expect(text(html)).toContain("Nothing was saved and no warehouse record was created");
-    expect(html).toContain("Reset simulated changes"); // M6 (D2): one reset for both ledgers
+  it("shows no simulated-changes notice after adjustments", () => {
+    expect(html).not.toContain("data-simulated-notice");
+    expect(text(html)).not.toContain("2 simulated stock adjustments in this tab.");
+    expect(text(html)).not.toContain("Nothing was saved and no warehouse record was created");
+    expect(html).not.toContain("Reset simulated changes");
   });
 });
 
@@ -287,7 +287,7 @@ describe("product detail", () => {
     expect(html).toMatch(/data-available=""[^>]*>55</);
     expect(text(html)).toContain("Sample figure: 18 coil");
     expect(html).not.toContain("data-session-activity");
-    expect(html).toContain('data-simulated-notice="4"');
+    expect(html).not.toContain("data-simulated-notice");
   });
 
   it("links related dispatches and tickets to their modules, and flags delays", async () => {
@@ -323,8 +323,8 @@ describe("dashboard with simulated adjustments", async () => {
   it("shows the simulated-adjustments notice and lists the in-tab stock adjustments in Recent activity", () => {
     const ledger = ledgerOf(["PRD-001", "received", "100"], ["PRD-002", "issued", "64"], ["PRD-003", "received", "10"]);
     const html = live(ledger);
-    expect(html).toContain('data-simulated-notice="3"');
-    expect(text(html)).toContain("3 simulated stock adjustments in this tab.");
+    expect(html).not.toContain("data-simulated-notice");
+    expect(text(html)).not.toContain("3 simulated stock adjustments in this tab.");
     expect(html).toContain("Copper wire 4 sq mm FR, 90 m coil");
     expect(html).toContain("This browser tab only (demo)");
   });

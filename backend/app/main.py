@@ -10,6 +10,8 @@ from app.api.router import api_router
 from app.api.routes.health import liveness_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.services.reference_data import install
+from app.services.sample_reference import SAMPLE_REFERENCE_DATA
 
 logger = logging.getLogger(__name__)
 
@@ -17,6 +19,10 @@ logger = logging.getLogger(__name__)
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level, json_output=settings.is_deployed)
+    if settings.sample_data_enabled:
+        # The frontend offers the sample customers, products and team members, so the backend
+        # must know them too (otherwise every new dispatch or ticket is rejected).
+        install(SAMPLE_REFERENCE_DATA)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:

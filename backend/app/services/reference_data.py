@@ -1,14 +1,16 @@
 """Records the backend knows besides the ones saved in the local store, and the clock it uses.
 
-The app ships with no business records. At runtime every product, customer, dispatch, ticket and
-SOP the backend works with was created or uploaded by a person and saved in the local store
-(``services/demo_store.py``). Escalations have no creation path yet, so the app starts with none.
+By default (``SAMPLE_DATA_ENABLED``) the app installs the fictional sample dataset at start-up
+(``services/sample_reference.py``): the same customers, products, team members, dispatches,
+tickets and escalations the frontend shows, with the sample's fixed clock. Records people create
+are saved in the local store (``services/demo_store.py``) on top of it.
 
-The one built-in record is the signed-in member, the workspace owner (``OWNER_ID``): there is no
-authentication yet, so decisions are made in the owner's name.
+With the sample data turned off the app has no business records, only the signed-in member, the
+workspace owner (``OWNER_ID``): there is no authentication yet, so decisions are made in the
+owner's name.
 
-Tests install a fixed fixture set with ``installed`` (``tests/fixture_data.py``), together with a
-fixed clock, so their expectations stay deterministic. Nothing in ``app`` imports the fixtures.
+Tests install the same sample set with ``installed`` (``tests/fixture_data.py``), so their
+expectations stay deterministic.
 """
 
 from collections.abc import Iterator, Mapping
@@ -99,8 +101,14 @@ _current = ReferenceData()
 
 
 def reference() -> ReferenceData:
-    """The installed reference records: none in the app (only the owner)."""
+    """The installed reference records: the sample set, or none (only the owner) when it is off."""
     return _current
+
+
+def install(data: ReferenceData) -> None:
+    """Installs ``data`` for the rest of the process (app start-up)."""
+    global _current
+    _current = data
 
 
 @contextmanager

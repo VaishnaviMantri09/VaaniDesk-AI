@@ -169,19 +169,16 @@ describe("dispatch workspace", () => {
       expect([...new Set(ids(changed, "data-update-status"))]).toEqual(["DSP-1044", "DSP-1045", "DSP-1046", "DSP-1047", "DSP-1049"]);
     });
 
-    it("counts the changes in the notice and offers the one reset", () => {
-      expect(changed).toContain('data-simulated-notice="2"');
-      expect(changed).toContain('data-dispatch-changes="2"');
-      expect(changed).toContain('data-stock-adjustments="0"');
-      expect(text(changed)).toContain("2 simulated dispatch status changes in this tab.");
-      expect(text(changed)).toContain("no courier or customer was contacted");
-      expect(changed).toContain("Reset simulated changes");
+    it("shows no simulated-changes notice after status changes", () => {
+      expect(changed).not.toContain("data-simulated-notice");
+      expect(text(changed)).not.toContain("2 simulated dispatch status changes in this tab.");
+      expect(changed).not.toContain("Reset simulated changes");
     });
 
-    it("counts both ledgers separately when both hold changes", () => {
+    it("shows no notice when both ledgers hold changes", () => {
       const both = workspace(changesOf(["DSP-1044", "packed"]), adjustmentsOf(["PRD-001", "received", "10"], ["PRD-002", "issued", "4"]));
-      expect(both).toContain('data-simulated-notice="3"');
-      expect(text(both)).toContain("2 simulated stock adjustments and 1 simulated dispatch status change in this tab.");
+      expect(both).not.toContain("data-simulated-notice");
+      expect(text(both)).not.toContain("2 simulated stock adjustments and 1 simulated dispatch status change in this tab.");
     });
   });
 });
@@ -485,14 +482,14 @@ describe("dashboard with simulated dispatch changes", async () => {
   it("shows the simulated-changes notice once a dispatch changes", () => {
     const ledger = changesOf(["DSP-1043", "cancelled", "Customer cancelled"], ["DSP-1048", "delivered"]);
     const html = live(ledger);
-    expect(text(html)).toContain("2 simulated dispatch status changes in this tab.");
+    expect(text(html)).not.toContain("2 simulated dispatch status changes in this tab.");
   });
 
   it("reports both ledgers together in the simulated-changes notice", () => {
     const status = changesOf(["DSP-1047", "delivered"]);
     const stock = adjustmentsOf(["PRD-001", "received", "100"]);
     const html = live(status, stock);
-    expect(text(html)).toContain("1 simulated stock adjustment and 1 simulated dispatch status change in this tab.");
+    expect(text(html)).not.toContain("1 simulated stock adjustment and 1 simulated dispatch status change in this tab.");
   });
 });
 

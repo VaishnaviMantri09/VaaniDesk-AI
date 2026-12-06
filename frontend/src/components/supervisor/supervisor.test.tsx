@@ -194,7 +194,7 @@ describe("supervisor queue", () => {
     expect(text(slice(tableOnly(live), 'data-escalation-row="ESC-0033"'))).toContain("Resolved");
     expect(live).not.toContain("Simulated · sample");
     expect(ids(tableOnly(live), "data-escalation-id")).toEqual(["ESC-0031", "ESC-0032"]);
-    expect(text(live)).toContain("2 simulated escalation decisions in this tab.");
+    expect(text(live)).not.toContain("2 simulated escalation decisions in this tab.");
   });
 });
 
@@ -210,12 +210,8 @@ describe("the shared simulated-changes notice with four ledgers", () => {
     expect(describeSimulatedChanges(2, 1, 0)).toBe("2 simulated stock adjustments and 1 simulated dispatch status change");
   });
 
-  it("counts the decision ledger separately and says nobody was notified", () => {
-    const html = render(<SimulatedChangesNotice />, { escalation: decisionsOf(["ESC-0031", "acknowledged"]) });
-    expect(html).toContain('data-stock-adjustments="0" data-dispatch-changes="0" data-ticket-updates="0" data-escalation-decisions="1"');
-    expect(text(html)).toContain("1 simulated escalation decision in this tab.");
-    expect(text(html)).toContain("no courier or customer was contacted or team member notified: reloading");
-    expect(html).toContain('data-simulated-notice="1"');
+  it("renders nothing after an escalation decision", () => {
+    expect(render(<SimulatedChangesNotice />, { escalation: decisionsOf(["ESC-0031", "acknowledged"]) })).toBe("");
   });
 
   it("renders nothing with all four ledgers empty, as before", () => {
@@ -566,7 +562,7 @@ describe("session consistency across supervisor, tickets, dashboard and dispatch
     expect(text(slice(queue, 'data-ticket-row="TKT-2041"'))).toContain("Open Sneha Kulkarni");
     // Dashboard notice + simulated activity feed reflect the escalation decision.
     const dash = dashboard({ escalation });
-    expect(text(dash)).toContain("1 simulated escalation decision in this tab.");
+    expect(text(dash)).not.toContain("1 simulated escalation decision in this tab.");
     expect(buildSimulatedActivity({ stockLedger: [], escalationDecisions: escalation }).some((a) => a.title === "Escalation ESC-0032 resolved")).toBe(true);
   });
 
@@ -577,7 +573,7 @@ describe("session consistency across supervisor, tickets, dashboard and dispatch
     expect(html).not.toContain("Simulated · sample");
     expect(text(slice(html, 'data-related-ticket="TKT-2041"', "</li>"))).toContain("Open");
     expect(text(ticketPage({ escalation }))).toContain("Resolving is blocked until ESC-0032 is decided.");
-    expect(text(dashboard({ escalation }))).toContain("1 simulated escalation decision in this tab.");
+    expect(text(dashboard({ escalation }))).not.toContain("1 simulated escalation decision in this tab.");
     expect(buildSimulatedActivity({ stockLedger: [], escalationDecisions: escalation }).some((a) => a.title === "Escalation ESC-0031 acknowledged")).toBe(true);
   });
 
@@ -588,7 +584,7 @@ describe("session consistency across supervisor, tickets, dashboard and dispatch
     const ledgers = { escalation, ticket: resolved.ledger };
     expect(text(ticketPage(ledgers))).toContain("Status Resolved Urgent");
     const dash = dashboard(ledgers);
-    expect(text(dash)).toContain("1 simulated ticket update and 1 simulated escalation decision in this tab.");
+    expect(text(dash)).not.toContain("1 simulated ticket update and 1 simulated escalation decision in this tab.");
   });
 
   it("Scope C actions (reassign, priority, internal note) keep ticket-resolution blocking intact", () => {

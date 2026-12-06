@@ -56,6 +56,12 @@ class Settings(BaseSettings):
     # Region of the Gemini Live endpoint; empty means GOOGLE_CLOUD_REGION.
     gemini_live_location: str | None = None
 
+    # Fictional sample dataset (customers, products, team members, dispatches, tickets) shown by
+    # the frontend. On: the backend knows the same records, so creating a dispatch or ticket for a
+    # sample customer, product or delivery member is accepted. Off: the backend starts with no
+    # business records and only accepts ones people saved in the local demo store.
+    sample_data_enabled: bool = True
+
     # Local demo data store (JSON file) for confirmed field updates, workflow runs and the
     # audit log. Its directory is created on first write, with a .gitignore that ignores it.
     demo_store_path: Path = DEFAULT_DEMO_STORE_PATH
