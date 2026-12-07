@@ -1,0 +1,13 @@
+# Files gcloud does not upload to Cloud Build (gcloud run deploy --source backend).
+# Never upload local settings, credentials or demo data.
+.gcloudignore
+.git
+.venv
+.env
+.env.*
+!.env.example
+.demo-data
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache

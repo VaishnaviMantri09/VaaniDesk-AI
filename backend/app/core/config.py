@@ -52,6 +52,11 @@ class Settings(BaseSettings):
     live_voice_enabled: bool = False
     live_voice_mode: LiveVoiceMode = "offline"
     live_voice_max_session_seconds: int = Field(default=600, ge=30, le=1800)
+    # Cost caps: the most live sessions that may start in any rolling hour / 24 hours, counted
+    # across every browser and saved in the demo store (so a restart or scale-to-zero does not
+    # reset them). Unset (the default, for local development): no cap.
+    live_voice_max_sessions_per_hour: int | None = Field(default=None, ge=1)
+    live_voice_max_sessions_per_day: int | None = Field(default=None, ge=1)
     gemini_live_model: str = "gemini-3.8-live"
     # Region of the Gemini Live endpoint; empty means GOOGLE_CLOUD_REGION.
     gemini_live_location: str | None = None
@@ -81,10 +86,23 @@ class Settings(BaseSettings):
     integration_webhook_url: SecretStr | None = None
     integration_webhook_secret: SecretStr | None = None
 
+    # Who may use the demo data routes and live voice. Locally (ENVIRONMENT local/test) they
+    # answer this computer only and this is ignored. Deployed (staging/production) they answer
+    # any computer that sends this passcode (X-VaaniDesk-Passcode header, or the live socket's
+    # subprotocol), and nobody at all while it is unset. Secret: never logged or shown.
+    demo_passcode: SecretStr | None = None
+    # Open demo (deployed only): true lets any browser on an allowed origin in without the
+    # passcode, so the passcode screen never appears. The Origin check and the live-session cost
+    # caps still apply. Off by default.
+    demo_open_access: bool = False
+
     @field_validator(
         "handoff_webhook_url",
         "integration_webhook_url",
         "integration_webhook_secret",
+        "demo_passcode",
+        "live_voice_max_sessions_per_hour",
+        "live_voice_max_sessions_per_day",
         mode="before",
     )
     @classmethod
@@ -106,6 +124,12 @@ class Settings(BaseSettings):
             # The message never repeats the value: it may contain a token.
             raise ValueError("Webhook URLs must be https:// (http:// only to this computer)")
         return SecretStr(value.get_secret_value().strip())
+
+    @field_validator("demo_passcode")
+    @classmethod
+    def _passcode_is_trimmed(cls, value: SecretStr | None) -> SecretStr | None:
+        # A secret saved with a trailing newline (echo ... | gcloud secrets create) still matches.
+        return None if value is None else SecretStr(value.get_secret_value().strip())
 
     @field_validator("cors_allowed_origins", mode="before")
     @classmethod

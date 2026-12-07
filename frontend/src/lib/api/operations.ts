@@ -1,3 +1,4 @@
+import { accessReady, isLocalBackend, withPasscode } from "@/lib/api/access";
 import { env } from "@/lib/env";
 import type { CustomerId, DispatchId, ISODateTime, LanguageCode, MemberId, Priority, ProductId, TicketId } from "@/lib/domain/common";
 import type { Dispatch, DispatchItem, DispatchStatus, DispatchStatusChange } from "@/lib/domain/dispatches";
@@ -25,11 +26,14 @@ export class OperationError extends Error {
 /** A reader-facing explanation of any failure from these calls. */
 export function describeOperationError(error: unknown): string {
   if (error instanceof OperationError) return error.reasons.join(" ");
-  return "The VaaniDesk backend could not be reached, so nothing was saved. Start the backend and try again.";
+  return isLocalBackend()
+    ? "The VaaniDesk backend could not be reached, so nothing was saved. Start the backend and try again."
+    : "The VaaniDesk backend could not be reached, so nothing was saved. Try again in a moment.";
 }
 
 async function call(path: string, init?: RequestInit): Promise<unknown> {
-  const headers = new Headers(init?.headers);
+  await accessReady();
+  const headers = withPasscode(new Headers(init?.headers));
   headers.set("Accept", "application/json");
   if (init?.body) headers.set("Content-Type", "application/json");
   const response = await fetch(`${env.apiBaseUrl}${path}`, { ...init, headers, cache: "no-store" });

@@ -30,6 +30,8 @@ export type Failure =
   /** The backend is in Gemini mode: it refused, before any Gemini call, until billing is accepted. */
   | "billing_not_accepted"
   | "busy"
+  /** The deployed demo's hourly or daily cap on billed Gemini sessions is reached. */
+  | "limit_reached"
   | "model_unavailable"
   | "unreachable"
   | "timeout"
@@ -407,6 +409,7 @@ function onError(state: LiveState, code: Extract<ServerMessage, { type: "error" 
     case "disabled":
     case "billing_not_accepted":
     case "busy":
+    case "limit_reached":
     case "model_unavailable":
       // The backend refuses the session, then closes the socket.
       return { ...state, failure: code };
@@ -442,6 +445,7 @@ function onClosed(state: LiveState, code: number): LiveState {
     else if (code === CLOSE_CODES.disabled) failure = "disabled";
     else if (code === CLOSE_CODES.billingNotAccepted) failure = "billing_not_accepted";
     else if (code === CLOSE_CODES.busy) failure = "busy";
+    else if (code === CLOSE_CODES.limitReached) failure = "limit_reached";
     else if (code === CLOSE_CODES.modelUnavailable) failure = "model_unavailable";
     else failure = "unreachable";
   }

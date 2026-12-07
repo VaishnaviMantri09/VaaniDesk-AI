@@ -1,3 +1,4 @@
+import { isLocalBackend } from "@/lib/api/access";
 import { getDemoRecords, type DemoRecords } from "@/lib/api/demo";
 import {
   fetchDispatchChanges,
@@ -324,7 +325,9 @@ export async function loadBackendActivity(signal?: AbortSignal): Promise<Activit
     backendReachable: anyReachable,
     backendError: anyReachable
       ? null
-      : "Could not connect to the VaaniDesk backend. Start the backend server to load saved actions.",
+      : isLocalBackend()
+        ? "Could not connect to the VaaniDesk backend. Start the backend server to load saved actions."
+        : "Could not connect to the VaaniDesk backend. Reload the page in a moment to load saved actions.",
     storeReadable: demo?.readable ?? true,
     storeProblem: demo?.problem ?? null,
   };

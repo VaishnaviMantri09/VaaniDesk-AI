@@ -323,6 +323,7 @@ describe("connection outcomes", () => {
   it.each([
     ["disabled", CLOSE_CODES.disabled, "Live voice is turned off"],
     ["busy", CLOSE_CODES.busy, "Another session is active"],
+    ["limit_reached", CLOSE_CODES.limitReached, "Voice session limit reached"],
     ["model_unavailable", CLOSE_CODES.modelUnavailable, "Assistant unavailable. Try again."],
   ] as const)("refused as %s: explained in the page's own words", (code, closeCode, title) => {
     const state = run([{ type: "CONNECT" }, server({ type: "error", code, message: "Could not open a Gemini Live session (DefaultCredentialsError)." }), { type: "CLOSED", code: closeCode }]);
@@ -335,6 +336,7 @@ describe("connection outcomes", () => {
 
   it("maps the close code when no error message arrived", () => {
     expect(run([{ type: "CONNECT" }, { type: "CLOSED", code: CLOSE_CODES.busy }]).failure).toBe("busy");
+    expect(run([{ type: "CONNECT" }, { type: "CLOSED", code: CLOSE_CODES.limitReached }]).failure).toBe("limit_reached");
     expect(run([{ type: "CONNECT" }, { type: "CLOSED", code: 1006 }]).failure).toBe("unreachable");
     expect(run([{ type: "CONNECT" }, { type: "CLOSED", code: CLOSE_CODES.policy }]).failure).toBe("unreachable");
   });

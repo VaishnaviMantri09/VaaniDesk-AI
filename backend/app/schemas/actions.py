@@ -433,3 +433,6 @@ class DemoStoreState(BaseModel):
     next_customer_seq: int = Field(default=1, ge=1)
     audit: list[AuditEntry] = Field(default_factory=list)
     next_audit_seq: int = Field(default=1, ge=1)
+    # When recent live sessions started, for the session caps (LIVE_VOICE_MAX_SESSIONS_PER_*).
+    # Written only while a cap is set, and only the last 24 hours are kept.
+    live_session_starts: list[AwareDatetime] = Field(default_factory=list)

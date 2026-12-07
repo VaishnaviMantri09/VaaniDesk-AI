@@ -1,9 +1,11 @@
 """WS ``/api/v1/voice/live``: the live voice assistant. Off unless ``LIVE_VOICE_ENABLED=true``.
 
 Checks, in order:
-1. **Origin and host.** The browser's Origin must be in ``CORS_ALLOWED_ORIGINS`` (CORS does not
-   cover WebSockets), and the connection must come from this computer (a loopback address),
-   since this is a local demo. Otherwise the handshake is refused (HTTP 403).
+1. **Origin and access.** The browser's Origin must be in ``CORS_ALLOWED_ORIGINS`` (CORS does not
+   cover WebSockets). Locally the connection must come from this computer (a loopback address);
+   deployed, it must carry the demo passcode as a subprotocol (``vaanidesk`` plus
+   ``passcode.<base64url>``, see ``app.api.deps``), and the client must not be over the
+   wrong-passcode limit. Otherwise the handshake is refused (HTTP 403).
 2. **Enabled.** With ``LIVE_VOICE_ENABLED`` off the socket is accepted only to say why
    (``error: disabled``), then closed with code 4403.
 3. **Billing accepted.** In ``gemini`` mode the browser must have said, in the URL, that it
@@ -16,6 +18,9 @@ Checks, in order:
    code 4400, before a model opens. The model is opened for that reply language (for Gemini, in
    its system instruction) and the ``ready`` message reports it.
 5. **One at a time.** A second session gets ``error: busy`` and close code 4409.
+6. **Session caps.** In ``gemini`` mode with ``LIVE_VOICE_MAX_SESSIONS_PER_HOUR`` / ``_PER_DAY``
+   set, a session past either cap gets ``error: limit_reached`` and close code 4429, before
+   anything is sent to Gemini (``app.services.usage_limits``).
 
 Then the model opens (``LIVE_VOICE_MODE``: ``offline`` stand-in, a billed ``gemini`` session, or
 the ``fake_audio`` local audio test, which is refused outside local/test environments)
@@ -34,7 +39,14 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, WebSocket, WebSocketDisconnect
 from starlette.websockets import WebSocketState
 
-from app.api.deps import SettingsDep, get_demo_store
+from app.api.deps import (
+    LIVE_SUBPROTOCOL,
+    SettingsDep,
+    deployed_access,
+    get_demo_store,
+    passcode_attempts,
+    passcode_from_subprotocols,
+)
 from app.api.deps import is_loopback as is_loopback  # re-exported: tests import it from here
 from app.core.config import Settings
 from app.schemas.live import (
@@ -45,11 +57,13 @@ from app.schemas.live import (
     LiveLanguage,
 )
 from app.services.assistant_tools import AssistantToolbox
+from app.services.demo_store import DemoStoreError, ist_now
 from app.services.integrations import handoff_destination
 from app.services.live.conversation import ClientFrame, LiveConversation
 from app.services.live.fake_audio import FakeAudioModelSession
 from app.services.live.model import ModelSession, ModelUnavailable
 from app.services.live.offline import OfflineModelSession
+from app.services.usage_limits import client_address, reserve_live_session
 from app.services.webhooks import webhook_sender
 
 logger = logging.getLogger(__name__)
@@ -60,6 +74,7 @@ CLOSE_BAD_REQUEST = 4400
 CLOSE_BILLING_NOT_ACCEPTED = 4402
 CLOSE_DISABLED = 4403
 CLOSE_BUSY = 4409
+CLOSE_LIMIT_REACHED = 4429
 CLOSE_MODEL_UNAVAILABLE = 4503
 
 ACCEPT_BILLING_PARAM = "accept_billing"
@@ -114,12 +129,27 @@ async def live_voice(
 ) -> None:
     origin = websocket.headers.get("origin")
     host = websocket.client.host if websocket.client else None
-    if origin not in settings.cors_allowed_origins or not is_loopback(host):
-        logger.warning("Live voice refused: origin %r, host %r", origin, host)
+    offered: list[str] = list(websocket.scope.get("subprotocols") or [])
+    passcode = passcode_from_subprotocols(offered)
+    if settings.is_deployed:
+        client = client_address(settings, websocket.headers, host)
+        access = deployed_access(settings, passcode_attempts(websocket.app), client, passcode)
+    else:
+        access = "granted" if is_loopback(host) else "refused"
+    if origin not in settings.cors_allowed_origins or access != "granted":
+        # Never log the passcode itself.
+        logger.warning(
+            "Live voice refused: origin %r, host %r, passcode %s (%s)",
+            origin,
+            host,
+            "sent" if passcode is not None else "not sent",
+            access,
+        )
         await websocket.close(code=1008)
         return
 
-    await websocket.accept()
+    # A browser that offered subprotocols closes the socket unless one is chosen.
+    await websocket.accept(subprotocol=LIVE_SUBPROTOCOL if LIVE_SUBPROTOCOL in offered else None)
     if not settings.live_voice_enabled:
         await _refuse(
             websocket,
@@ -157,9 +187,27 @@ async def live_voice(
 
     state.live_session_active = True  # no await since the check: nothing can slip in between
     try:
+        store = get_demo_store(settings.demo_store_path)
+        try:
+            limit = await asyncio.to_thread(reserve_live_session, store, settings, ist_now())
+        except DemoStoreError as exc:
+            logger.error("Live voice refused: the session caps could not be checked: %s", exc)
+            await _refuse(
+                websocket,
+                "model_unavailable",
+                "The live session could not start right now. Try again in a moment.",
+                CLOSE_MODEL_UNAVAILABLE,
+            )
+            return
+        if limit is not None:
+            logger.warning(
+                "Live voice refused: %s cap of %d sessions reached", limit.period, limit.cap
+            )
+            await _refuse(websocket, "limit_reached", limit.message, CLOSE_LIMIT_REACHED)
+            return
         session_id = f"LIVE-{secrets.token_hex(4).upper()}"
         toolbox = AssistantToolbox(
-            get_demo_store(settings.demo_store_path),
+            store,
             session_id,
             mode=settings.live_voice_mode,
             handoff_destination=handoff_destination(settings),

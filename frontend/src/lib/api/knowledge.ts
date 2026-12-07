@@ -1,3 +1,4 @@
+import { accessReady, withPasscode } from "@/lib/api/access";
 import { env } from "@/lib/env";
 
 /*
@@ -241,7 +242,8 @@ async function readJson(response: Response): Promise<unknown> {
 
 /** Like apiFetch, but keeps the error body's reasons and reports failures instead of throwing. */
 async function send(path: string, method: "GET" | "POST" | "DELETE", body?: unknown, signal?: AbortSignal): Promise<Sent> {
-  const headers = new Headers({ Accept: "application/json" });
+  await accessReady();
+  const headers = withPasscode(new Headers({ Accept: "application/json" }));
   if (body !== undefined) headers.set("Content-Type", "application/json");
 
   let response: Response;

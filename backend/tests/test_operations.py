@@ -469,12 +469,17 @@ def test_mock_receiver_rejects_a_bad_signature(tmp_path: Path) -> None:
 
 def test_mock_receiver_is_unavailable_when_deployed(tmp_path: Path) -> None:
     settings = Settings(
-        _env_file=None, environment="production", demo_store_path=tmp_path / "s.json"
+        _env_file=None,
+        environment="production",
+        demo_store_path=tmp_path / "s.json",
+        demo_passcode="open-sesame",
     )
     app = create_app(settings)
     app.dependency_overrides[get_settings] = lambda: settings
     client = TestClient(app, client=LOCAL)
-    assert client.post("/api/v1/integrations/mock-receiver", content=b"{}").status_code == 404
+    passcode = {"X-VaaniDesk-Passcode": "open-sesame"}
+    response = client.post("/api/v1/integrations/mock-receiver", content=b"{}", headers=passcode)
+    assert response.status_code == 404
 
 
 def test_signature_helpers() -> None:

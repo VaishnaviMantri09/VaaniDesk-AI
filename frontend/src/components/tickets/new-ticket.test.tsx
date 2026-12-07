@@ -75,7 +75,7 @@ describe("saved dispatch logging", () => {
     if (!v.ok) throw new Error("expected a preview");
     const review = text(renderToStaticMarkup(<StatusReviewStep preview={v.preview} onBack={noop} onConfirm={noop} saved failure="Backend down." />));
     expect(review).toContain("Review the status change");
-    expect(review).toContain("This change is saved in the local demo store");
+    expect(review).toContain("This change is saved in the VaaniDesk demo store");
     expect(review).toContain("Not saved. Backend down.");
     expect(review).toContain("Try again");
     expect(review).not.toContain("simulated");

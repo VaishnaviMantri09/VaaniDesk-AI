@@ -1,3 +1,4 @@
+import { isLocalBackend } from "@/lib/api/access";
 import { STOCK_STATUS_LABELS, type StockStatus } from "@/lib/domain/inventory";
 import { formatQuantity } from "@/lib/format";
 import type { Failure, LiveState, Notice, NoticeCode } from "@/lib/voice/live/machine";
@@ -44,13 +45,20 @@ export const FAILURE_COPY: Record<Failure, { title: string; detail: string }> = 
     title: "Another session is active",
     detail: "Only one live session can run at a time. End the other session, then try again.",
   },
+  limit_reached: {
+    title: "Voice session limit reached",
+    detail:
+      "To keep this demo's costs down, only a limited number of Gemini voice sessions can start each hour and each day. Try again later; the rest of VaaniDesk keeps working.",
+  },
   model_unavailable: {
     title: "Assistant unavailable. Try again.",
     detail: "The voice model could not start right now. Try again in a moment.",
   },
   unreachable: {
     title: "Couldn't connect. Try again.",
-    detail: "Make sure the VaaniDesk backend is running, then try starting the conversation again.",
+    detail: isLocalBackend()
+      ? "Make sure the VaaniDesk backend is running, then try starting the conversation again."
+      : "The VaaniDesk backend could not be reached. Wait a few seconds, then try starting the conversation again.",
   },
   timeout: {
     title: "Connection timed out. Try again.",

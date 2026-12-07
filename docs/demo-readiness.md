@@ -33,8 +33,8 @@ Gemini answered, but it called no tools, so the voice lookup and the voice reord
 | Dispatch logging, ticket creation | **Missing** for the assistant | `/dispatches` and `/tickets` changes are simulated in the browser tab only; the assistant cannot read or write them. |
 | CRM / ERP webhooks | **Missing** | No connection and no test system. |
 | PWA install | **Partial** | Web manifest and icons only. No service worker (no offline mode). Installability not tested. |
-| Cloud deployment (Cloud Run, Firestore, Storage, Secret Manager) | **Missing** | Nothing is deployed. Live voice and the demo routes accept connections from this computer only, by design. |
-| Mobile voice | **Blocked** | Phones would need HTTPS for the microphone and a non-loopback backend; both are out of scope for the local demo. |
+| Cloud deployment (Cloud Run, Storage, Secret Manager) | **Working** | Backend on Cloud Run, frontend on Vercel, demo store in a private Cloud Storage bucket, passcode in Secret Manager (README, *Live demo deployment*). Verified end to end on 2026-12-07, including a real Gemini voice session. No Firestore. Locally, live voice and the demo routes still accept this computer only. |
+| Mobile voice | **Partial** | The deployed site is HTTPS with a reachable backend, so phone microphones are allowed. Layout checked at phone size (390 px); voice not yet tried on a real phone. |
 
 ## 2. Free rehearsal (no Gemini, no cost)
 
@@ -120,7 +120,7 @@ On stage, say **"saved in the local demo store"**. Do not say "ordered from the 
 - **Tested:** Chrome for Testing with a fake microphone (automated: `node frontend/scripts/live-audio-browser-check.mjs`; 91/91 before this
   pass, **not yet re-run after it**: it needs every other `next dev` for this folder stopped first). **Not tested:** Safari, Firefox, Edge, real microphones and speakers (except the user's own paid run), and phones.
 - **Microphone:** browsers allow it only on https or `http://localhost`. The page requests the browser's built-in echo cancellation, noise suppression and auto gain; nothing beyond that, and none of it has been tested in noise.
-- **Local only:** live voice and the demo/knowledge routes accept loopback connections only, and nothing is deployed. `.env.example` files hold placeholders only; `HANDOFF_WEBHOOK_URL` is treated as a secret and never logged.
+- **Local vs deployed:** locally, live voice and the demo/knowledge routes accept loopback connections only. The deployed backend accepts any browser that has the demo passcode (README, *Live demo deployment*). `.env.example` files hold placeholders only; `HANDOFF_WEBHOOK_URL` is treated as a secret and never logged.
 - **PWA:** manifest at `/manifest.webmanifest` with 192/512/maskable icons. There is no service worker, so no offline support and no install prompt guarantee.
 
 ## 6. PPT claims to label "planned" or remove until verified
@@ -130,5 +130,5 @@ On stage, say **"saved in the local demo store"**. Do not say "ordered from the 
 - "Works in noisy environments", "robust echo/noise cancellation", "sub-second latency". None are measured.
 - "Integrates with CRM/ERP", "creates tickets", "logs dispatches". None exist for the assistant.
 - "Escalates to a supervisor". Say "packages a handoff" unless a real webhook destination is configured and shown accepting it.
-- "Deployed on Cloud Run", "installable PWA", "works on mobile". None are verified.
+- "Installable PWA", "works on mobile". Neither is verified. ("Deployed on Cloud Run" is now true: backend on Cloud Run, frontend on Vercel.)
 - "Voice-to-action verified with Gemini". Keep as *pending* until section 3 passes.

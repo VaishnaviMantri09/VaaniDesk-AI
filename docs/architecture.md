@@ -664,14 +664,22 @@ same for coding agents).
   `Referrer-Policy: strict-origin-when-cross-origin`, and drops `X-Powered-By`.
 - API docs (`/docs`, `/openapi.json`) are disabled when `ENVIRONMENT=production`.
 
-## Deployment notes (Cloud Run, planned)
+## Deployment notes
 
-- Two Cloud Run services: `vaanidesk-backend` and `vaanidesk-frontend`.
-- Backend container: `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (Cloud Run injects `PORT`).
-- Frontend container: add `output: "standalone"` to `next.config.ts` together with the Dockerfile,
-  and run `node server.js`. `NEXT_PUBLIC_API_BASE_URL` must be set **at image build time**.
-- WebSockets on Cloud Run are subject to the service's request timeout (configurable up to 60
-  minutes). Long voice sessions need reconnect handling on the client.
+Deployed today (operating instructions: README, *Live demo deployment*):
+
+- Backend: one Cloud Run service, `vaanidesk-api` (`backend/Dockerfile`, built by Cloud Build from
+  `scripts/deploy-backend.sh`; `uvicorn app.main:app --port $PORT`). 0 to 1 instance, so the in-process
+  locks (demo store, one live session, wrong-passcode counter) cover every request. The demo store is a
+  private Cloud Storage bucket mounted at `/data` (Cloud Storage FUSE); `DEMO_PASSCODE` comes from Secret
+  Manager. Caller addresses come from the last `X-Forwarded-For` entry (Google's front end appends it; the
+  socket peer is always the same internal proxy).
+- Frontend: Vercel (`npx vercel deploy --prod` from `frontend/`). `NEXT_PUBLIC_API_BASE_URL` is a Vercel
+  production variable, inlined **at build time**. `DemoAccessGate` lays the passcode screen over the
+  (inert) app, and the API helpers wait for `accessReady()`, so pages prerender exactly as they do with a
+  local backend.
+- WebSockets on Cloud Run are subject to the service's request timeout (300 s here; sessions end at
+  180 s). Long voice sessions would need reconnect handling on the client.
 - Probes: backend `/health`, frontend `/api/health`.
 
 ## Roadmap (integration points)

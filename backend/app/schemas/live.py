@@ -102,6 +102,7 @@ ErrorCode = Literal[
     "disabled",
     "billing_not_accepted",
     "busy",
+    "limit_reached",
     "model_unavailable",
     "invalid_message",
     "frame_too_large",

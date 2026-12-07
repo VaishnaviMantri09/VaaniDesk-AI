@@ -35,6 +35,8 @@ export const CLOSE_CODES = {
   billingNotAccepted: 4402,
   disabled: 4403,
   busy: 4409,
+  /** Deployed demo: the hourly or daily cap on billed Gemini sessions is reached. */
+  limitReached: 4429,
   modelUnavailable: 4503,
 } as const;
 
@@ -68,6 +70,8 @@ export type ErrorCode =
   | "disabled"
   | "billing_not_accepted"
   | "busy"
+  /** The deployed demo's hourly or daily cap on billed Gemini sessions is reached. */
+  | "limit_reached"
   | "model_unavailable"
   | "invalid_message"
   | "frame_too_large"
@@ -91,6 +95,7 @@ const ERROR_CODES: readonly ErrorCode[] = [
   "disabled",
   "billing_not_accepted",
   "busy",
+  "limit_reached",
   "model_unavailable",
   "invalid_message",
   "frame_too_large",

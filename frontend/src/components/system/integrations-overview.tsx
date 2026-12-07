@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 
 import { StatusBadge, type Tone } from "@/components/shared/status-badge";
+import { isLocalBackend } from "@/lib/api/access";
 import { getDemoRecords, type IntegrationStatus, type IntegrationStatusKind } from "@/lib/api/demo";
 
 const INTEGRATION_BADGE: Record<IntegrationStatusKind, { label: string; tone: Tone }> = {
@@ -30,7 +31,11 @@ export function IntegrationsOverview() {
       })
       .catch(() => {
         if (!controller.signal.aborted) {
-          setError("Start the backend server to view live integration status.");
+          setError(
+            isLocalBackend()
+              ? "Start the backend server to view live integration status."
+              : "Could not reach the VaaniDesk backend. Reload the page in a moment to view live integration status.",
+          );
         }
       });
     return () => controller.abort();

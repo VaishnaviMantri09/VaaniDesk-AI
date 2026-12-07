@@ -1,3 +1,4 @@
+import { accessReady, withPasscode } from "@/lib/api/access";
 import { env } from "@/lib/env";
 
 export class ApiError extends Error {
@@ -12,7 +13,8 @@ export class ApiError extends Error {
 
 /** JSON fetch against the backend API. Throws ApiError on non-2xx responses. */
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const headers = new Headers(init?.headers);
+  await accessReady();
+  const headers = withPasscode(new Headers(init?.headers));
   if (!headers.has("Accept")) headers.set("Accept", "application/json");
 
   const response = await fetch(`${env.apiBaseUrl}${path}`, { ...init, headers });

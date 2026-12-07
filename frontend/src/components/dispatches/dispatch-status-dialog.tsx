@@ -460,7 +460,7 @@ export function StatusChooseStep({
 
       <p className="mt-3 text-xs text-muted-foreground">
         {saved
-          ? "You will review the change before anything is saved. It is saved in the local demo store on this computer and stays after a reload."
+          ? "You will review the change before anything is saved. It is saved in the VaaniDesk demo store and stays after a reload."
           : "Simulated: you will review the change before anything is recorded, and it applies only in this browser tab."}
       </p>
       <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
@@ -590,8 +590,8 @@ export function StatusReviewStep({
 export function DispatchSavedNote() {
   return (
     <p data-saved-note="" className="rounded-lg border border-dashed border-input bg-background/60 px-3 py-2.5 text-sm text-pretty text-muted-foreground">
-      <span className="font-medium text-foreground">This change is saved in the local demo store</span> on this computer and
-      stays after a reload. No courier, customer or warehouse is contacted and no stock is moved. If a generic webhook is
+      <span className="font-medium text-foreground">This change is saved in the VaaniDesk demo store</span> and stays
+      after a reload. No courier, customer or warehouse is contacted and no stock is moved. If a generic webhook is
       configured, the event is also sent to it; a failed delivery never undoes the change.
     </p>
   );

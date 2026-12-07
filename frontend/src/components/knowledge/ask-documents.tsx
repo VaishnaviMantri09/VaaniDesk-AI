@@ -3,6 +3,7 @@ import { RefreshCw, ServerOff } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { isLocalBackend } from "@/lib/api/access";
 import type { DocumentPassage, DocumentSearchFound, DocumentSearchNotFound, KnowledgeFailure } from "@/lib/api/knowledge";
 import { env } from "@/lib/env";
 
@@ -92,10 +93,13 @@ export function describeFailure(failure: KnowledgeFailure, apiBaseUrl: string = 
   switch (failure.kind) {
     case "unreachable":
       return [
-        `Could not reach the backend at ${apiBaseUrl}. This panel needs the backend running (start it with ./scripts/dev.sh) and only works from this computer.`,
+        isLocalBackend(apiBaseUrl)
+          ? `Could not reach the backend at ${apiBaseUrl}. This panel needs the backend running (start it with ./scripts/dev.sh) and only works from this computer.`
+          : "Could not reach the VaaniDesk backend. Try again in a moment.",
         "The rest of this page works without it.",
       ];
     case "forbidden":
+      if (!isLocalBackend(apiBaseUrl)) return failure.reasons.length > 0 ? failure.reasons : ["This site may not use the VaaniDesk demo."];
       return [
         ...(failure.reasons.length > 0 ? failure.reasons : ["The demo data is available on this computer only."]),
         "Open this page on the computer running the backend, at an allowed address (by default http://localhost:3000).",

@@ -27,6 +27,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         logger.info("Starting %s v%s (%s)", settings.app_name, __version__, settings.environment)
+        if settings.is_deployed and settings.demo_open_access:
+            logger.warning("DEMO_OPEN_ACCESS is on: no passcode is needed to use the demo.")
+        elif settings.is_deployed and settings.demo_passcode is None:
+            logger.warning(
+                "DEMO_PASSCODE is not set: the demo data routes and live voice refuse everyone."
+            )
         yield
         logger.info("Shutting down %s", settings.app_name)
 

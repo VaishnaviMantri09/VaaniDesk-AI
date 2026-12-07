@@ -1,0 +1,11 @@
+# Only pyproject.toml and app/ are needed in the image.
+.venv
+.env
+.env.*
+.demo-data
+tests
+scripts
+**/__pycache__
+.mypy_cache
+.pytest_cache
+.ruff_cache

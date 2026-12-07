@@ -183,6 +183,26 @@ def translate(message: types.LiveServerMessage) -> list[ModelEvent]:
     return events
 
 
+def usage_summary(usage: types.UsageMetadata) -> str:
+    """Token counts from one usage report, for the backend's log (cost tracking; never words)."""
+
+    def by_modality(details: list[types.ModalityTokenCount] | None) -> str:
+        parts = [
+            f"{d.modality.value.lower() if d.modality else 'other'} {d.token_count or 0}"
+            for d in details or []
+        ]
+        return f" ({', '.join(parts)})" if parts else ""
+
+    return (
+        f"prompt {usage.prompt_token_count or 0}{by_modality(usage.prompt_tokens_details)}, "
+        f"cached {usage.cached_content_token_count or 0}, "
+        f"response {usage.response_token_count or 0}{by_modality(usage.response_tokens_details)}, "
+        f"thoughts {usage.thoughts_token_count or 0}, "
+        f"tool prompt {usage.tool_use_prompt_token_count or 0}, "
+        f"total {usage.total_token_count or 0}"
+    )
+
+
 class GeminiModelSession:
     def __init__(self, session: Any) -> None:
         self._session = session
@@ -228,6 +248,8 @@ class GeminiModelSession:
             try:
                 async for message in self._session.receive():
                     received = True
+                    if message.usage_metadata is not None:
+                        logger.info("Gemini usage: %s", usage_summary(message.usage_metadata))
                     for event in translate(message):
                         yield event
             except errors.APIError as exc:

@@ -1,3 +1,4 @@
+import { liveSubprotocols } from "@/lib/api/access";
 import {
   encodeClientMessage,
   isSendableActionId,
@@ -68,7 +69,7 @@ export class LiveConnection {
     private readonly handlers: ConnectionHandlers,
     options: ConnectionOptions = {},
   ) {
-    this.createSocket = options.createSocket ?? ((u) => new WebSocket(u) as unknown as SocketLike);
+    this.createSocket = options.createSocket ?? ((u) => new WebSocket(u, liveSubprotocols()) as unknown as SocketLike);
     this.setTimer = options.setTimer ?? ((fn, ms) => setTimeout(fn, ms));
     this.clearTimer = options.clearTimer ?? ((h) => clearTimeout(h as ReturnType<typeof setTimeout>));
     this.readyTimeoutMs = options.readyTimeoutMs ?? READY_TIMEOUT_MS;
