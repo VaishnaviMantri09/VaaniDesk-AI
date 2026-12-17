@@ -12,7 +12,8 @@ All paths are relative to the repository root (`vaanidesk/`) unless stated other
 | Python  | 3.12+ (3.14 tested) | `python3 --version` | Override the interpreter with `PYTHON=/path/to/python3.12` |
 | git     | any                | `git --version`    |                                               |
 
-Not needed yet: `gcloud` CLI and a Google Cloud project (required once Firestore / Gemini / deployment land).
+Not needed: the `gcloud` CLI or a Google Cloud project. Only the optional, billed Gemini voice mode uses one
+(`LIVE_VOICE_MODE=gemini`, see `backend/.env.example`).
 
 ## 2. Automated setup (recommended)
 
@@ -58,8 +59,8 @@ Configuration is environment-driven. **Never commit real values**: `.env`, `.env
 ### Backend — `backend/.env`
 
 Loaded by `app/core/config.py` (pydantic-settings). Precedence: real environment variables >
-`backend/.env` > defaults. On Cloud Run, set these as service environment variables; secrets come
-from Secret Manager.
+`backend/.env` > defaults. `backend/.env.example` describes the settings not listed here (live voice, webhooks,
+demo access).
 
 | Variable               | Default                 | Description                                                                 |
 | ---------------------- | ----------------------- | --------------------------------------------------------------------------- |
@@ -67,8 +68,8 @@ from Secret Manager.
 | `ENVIRONMENT`          | `local`                 | `local` \| `test` \| `staging` \| `production`. `staging`/`production` emit JSON logs; `production` disables `/docs` and `/openapi.json` |
 | `LOG_LEVEL`            | `INFO`                  | `DEBUG` \| `INFO` \| `WARNING` \| `ERROR`                                   |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000` | Comma-separated browser origins allowed to call the API                     |
-| `GOOGLE_CLOUD_PROJECT` | *(empty)*               | GCP project ID — used by Firestore / Storage / Vertex AI clients (later phases) |
-| `GOOGLE_CLOUD_REGION`  | `us-central1`           | GCP region for regional services                                            |
+| `GOOGLE_CLOUD_PROJECT` | *(empty)*               | Only for the billed Gemini voice mode. Leave empty for local use |
+| `GOOGLE_CLOUD_REGION`  | `us-central1`           | Region for the billed Gemini voice mode                                     |
 
 ### Frontend — `frontend/.env.local`
 
@@ -78,11 +79,6 @@ from Secret Manager.
 
 `NEXT_PUBLIC_*` values are **inlined into the browser bundle at build time**. Restart `npm run dev`
 after changing them, rebuild for each deployed environment, and never put secrets in them.
-
-### Project level — `.env` (repo root, optional)
-
-`GCP_PROJECT_ID`, `GCP_REGION` — reserved for deployment tooling (`gcloud`, future scripts). Not
-read by either application.
 
 ## 5. Running locally
 

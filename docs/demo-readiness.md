@@ -2,7 +2,7 @@
 
 > **Historical record. VaaniDesk was decommissioned on 2026-12-17 and there is no hosted demo.** The free local
 > rehearsal in section 2 still works. The paid voice test in section 3 needs your own Google Cloud project with
-> billing enabled.
+> billing enabled. The feature table is as of 2026-12-06 and partly out of date: the README's *Project status* is current.
 
 What the demo can show today, how to run the one paid voice test, and what to say on stage.
 Last updated 2026-12-06.

@@ -1,5 +1,5 @@
-# VaaniDesk backend container for Cloud Run. Build context: backend/
-# Deploy with ../scripts/deploy-backend.sh (Cloud Build builds this file; no local Docker needed).
+# VaaniDesk backend container. Build context: backend/
+# The hosted demo (Cloud Run) was shut down on 2026-12-17; nothing builds or deploys this file automatically.
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -16,5 +16,5 @@ RUN pip install .
 RUN useradd --create-home --uid 10001 vaanidesk
 USER vaanidesk
 
-# Cloud Run sets PORT (8080 unless configured otherwise).
+# Listens on PORT (8080 unless set).
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8080}"]

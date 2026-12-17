@@ -3,24 +3,23 @@
 ## System overview
 
 ```
-                       HTTPS (REST)  /  WSS (real-time audio, planned)
+                        HTTP (REST)  /  WebSocket (live assistant)
 ┌──────────────────────┐        ┌───────────────────────────────┐
-│  Browser / PWA       │ ─────▶ │  Backend — FastAPI (Cloud Run) │
+│  Browser / PWA       │ ─────▶ │  Backend — FastAPI             │
 │  Next.js frontend    │ ◀───── │  REST + WebSocket endpoints     │
-│  (Cloud Run)         │        └──────────────┬────────────────┘
-└──────────────────────┘                       │ (planned)
-                                               ├─▶ Gemini Multimodal Live API  (voice sessions, function calling)
-                                               ├─▶ Gemini Embeddings + Vertex AI Vector Search  (RAG)
-                                               ├─▶ Cloud Firestore  (application data)
-                                               ├─▶ Cloud Storage  (files, recordings)
-                                               └─▶ Secret Manager → env vars  (credentials)
+│                      │        └──────────────┬────────────────┘
+└──────────────────────┘                       │
+                                               ├─▶ Local JSON store  (backend/.demo-data/)
+                                               ├─▶ Gemini Live on Vertex AI  (optional, billed, off by default)
+                                               ├─▶ Gemini Embeddings + Vertex AI Vector Search  (planned, not built)
+                                               └─▶ Cloud Firestore  (planned, not built)
 ```
 
 The browser talks only to our backend; it never holds Google credentials. The backend owns all
 Google Cloud and Gemini access, so API keys and service accounts stay server-side.
 
-**Implemented in Phase 0:** both applications, configuration, logging, health checks
-(HTTP + WebSocket), CORS, PWA manifest, tooling. Everything marked *planned* is not implemented.
+Nothing is hosted: both applications run on one computer. The README's *Project status* table lists what is
+implemented and what works today. Everything marked *planned* is not implemented.
 
 ## Backend
 
@@ -70,9 +69,8 @@ services. That keeps routes testable with `app.dependency_overrides`.
   the working directory does not matter.
 - Inject with `settings: SettingsDep` in route handlers; override in tests via
   `app.dependency_overrides[get_settings]`.
-- Secrets: add fields typed as `pydantic.SecretStr` with no default. On Cloud Run, map Secret
-  Manager secrets to environment variables (`gcloud run deploy --set-secrets=…`). Never hardcode
-  keys or commit `.env`.
+- Secrets: add fields typed as `pydantic.SecretStr` with no default. Set them in
+  `backend/.env` (git-ignored). Never hardcode keys or commit `.env`.
 
 ### Health checks
 
@@ -670,7 +668,7 @@ Nothing is deployed now. The hosted demo ran as follows until it was decommissio
 *Hosted demo*):
 
 - Backend: one Cloud Run service, `vaanidesk-api` (`backend/Dockerfile`, built by Cloud Build from
-  `scripts/deploy-backend.sh`; `uvicorn app.main:app --port $PORT`). 0 to 1 instance, so the in-process
+  a deployment script that is now only in the Git history; `uvicorn app.main:app --port $PORT`). 0 to 1 instance, so the in-process
   locks (demo store, one live session, wrong-passcode counter) cover every request. The demo store is a
   private Cloud Storage bucket mounted at `/data` (Cloud Storage FUSE); `DEMO_PASSCODE` comes from Secret
   Manager. Caller addresses come from the last `X-Forwarded-For` entry (Google's front end appends it; the

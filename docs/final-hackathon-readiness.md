@@ -357,7 +357,7 @@ them would double both the cost and the connection risk.
 | Budget alert (₹1,000/month) | It **emails only; it does not stop spending**. Worst case at the caps is about ₹600/day | Emergency stop: turn live voice off |
 | The "29 browser end-to-end tests" and "32 production security checks" from the earlier session | Not in the repository, so not re-run | Replaced by the checks in section 3 |
 
-**Documentation to correct before the next push** (not changed in this pass):
+**Documentation to correct before the next push** (as noted on 2026-12-07; the README was corrected on 2026-12-17):
 - The README status paragraph still says "No microphone access, audio, Gemini integration or real
   mutations yet", and its tech-stack table marks Cloud Run, Cloud Storage and Secret Manager as
   *planned*.
