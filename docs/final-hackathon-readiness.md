@@ -1,5 +1,10 @@
 # Final hackathon readiness
 
+> **Historical record. VaaniDesk was decommissioned on 2026-12-17 and nothing described here is running.**
+> Everything below was written for the judging on 2026-12-07 and is kept to show how the demo was tested and
+> presented. Live links and production commands have been removed. See "Hosted demo (decommissioned)" in the
+> [README](../README.md#hosted-demo-decommissioned).
+
 Status of the deployed VaaniDesk demo, the judge demo script, and what to do if something fails.
 Verified on **2026-12-07, 11:30–12:00 IST**. Supersedes the feature table in
 [demo-readiness.md](demo-readiness.md) where they disagree (that file was last updated 2026-12-06).
@@ -7,19 +12,14 @@ Verified on **2026-12-07, 11:30–12:00 IST**. Supersedes the feature table in
 > **Update 2026-12-07 (after submission):** the passcode could not be shared with judges, so the
 > backend now runs with `DEMO_OPEN_ACCESS=true`: no passcode screen, anyone on the Vercel site gets
 > in. The Origin check and the Gemini session caps (10/hour, 30/day, 3 minutes, one at a time)
-> still apply. To restore the passcode: `gcloud run services update vaanidesk-api --region
-> us-central1 --project gen-lang-client-0036197297 --update-env-vars DEMO_OPEN_ACCESS=false`.
+> still apply.
 > The passcode notes below describe the gate as it was before this change.
 
-The demo passcode is **not** in this file or anywhere in the repository. Read it with:
-
-```bash
-gcloud secrets versions access latest --secret vaanidesk-demo-passcode --project gen-lang-client-0036197297
-```
+The demo passcode was never in this file or anywhere in the repository.
 
 ---
 
-## 1. Recommendation
+## 1. Recommendation (as of 2026-12-07)
 
 **Ready for judging.** No code change or redeploy is needed. Four things to do before judging:
 
@@ -36,15 +36,15 @@ gcloud secrets versions access latest --secret vaanidesk-demo-passcode --project
 
 ---
 
-## 2. Production
+## 2. Production (shut down on 2026-12-17)
 
 | Part | Value |
 | --- | --- |
-| Website | https://vaanidesk-gamma.vercel.app (Vercel project `vaanidesk`, deployment `dpl_5DQGCipeHvJp3RuT3zx7WWtmo6Sj`, built 2026-12-07 00:39 IST) |
-| Backend | https://vaanidesk-api-a725jtsckq-uc.a.run.app (Cloud Run `vaanidesk-api`, `us-central1`, project `gen-lang-client-0036197297`) |
+| Website | Vercel, built 2026-12-07 00:39 IST |
+| Backend | Cloud Run service `vaanidesk-api`, `us-central1` |
 | Revision | `vaanidesk-api-00006-pj5`, 100% of traffic, created 2026-12-07 11:20 IST |
 | Settings | `ENVIRONMENT=production`, `LIVE_VOICE_MODE=gemini`, 180 s sessions, at most 10 sessions/hour and 30/day, min 0 / max 1 instance, 1 vCPU / 512 MiB, request timeout 300 s |
-| Data | `gs://gen-lang-client-0036197297-vaanidesk-demo-data/store.json`. **Empty at verification time**: no saved records, no Gemini sessions counted |
+| Data | `store.json` in a private Cloud Storage bucket. **Empty at verification time**: no saved records, no Gemini sessions counted |
 | Passcode | Secret Manager `vaanidesk-demo-passcode` (latest version), read by Cloud Run at start-up |
 
 **Deployed equals working tree.** No file in the repository changed after the source for revision
@@ -74,7 +74,7 @@ and live-socket handshakes that are refused before Gemini opens.
 - All 9 site pages return 200, and the inventory page renders the sample products.
 - `/api/v1/access`: without a passcode it returns "required, not granted"; with the real passcode, "granted"; with one wrong passcode, "not granted".
 - Every data route returns **401** without the passcode. With the passcode but a foreign `Origin`, it returns **403**.
-- CORS allows only `https://vaanidesk-gamma.vercel.app`.
+- CORS allows only the Vercel site.
 - With the passcode, the demo records, documents, dispatches, dispatch changes, tickets and webhook status all read 200.
 - Document search answers "What is the return window for damaged goods?" with KB-003 *Returns and replacement policy* › *Standard returns*: "Damaged or incorrect goods can be returned within 7 days of delivery with the invoice." It answers "What is the maternity leave policy?" with `not_found`.
 - Live socket: with no passcode, refused (403); with the passcode but a foreign Origin, refused (403); with the passcode but no billing acceptance, accepted with subprotocol `vaanidesk`, then `billing_not_accepted` and close 4402. No Gemini call is made and no session cap is used.
@@ -163,7 +163,7 @@ Backend unreachable (frontend pointed at a non-local address with nothing listen
 ### Before you start (T-15 to T-2 min)
 
 1. Laptop on a **phone hotspot**. Chrome. Headset with a microphone (push-to-talk avoids echo).
-2. Open https://vaanidesk-gamma.vercel.app/dashboard and enter the passcode once (paste it, don't
+2. Open the site's `/dashboard` and enter the passcode once (paste it, don't
    type it). Wait for the dashboard. "Connecting to VaaniDesk…" for up to about 5 s is the cold start.
 3. Open tabs in this order:
    1. `/`
@@ -328,9 +328,6 @@ them would double both the cost and the connection risk.
 - **Shared production data.** Everyone with the passcode uses the same store:
   - A confirmed reorder blocks any later reorder of that product, permanently.
   - Dispatch status changes and stock updates are visible to everyone.
-  - Reset (needs approval; it deletes all saved records and the session-cap history, and takes
-    effect within about a minute):
-    `gcloud storage rm gs://gen-lang-client-0036197297-vaanidesk-demo-data/store.json`
 - **Shared Gemini limits.** One session at a time (others see *Another session is active* for up to
   3 min). 10 sessions per rolling hour and 30 per 24 h across all users.
 - **Wrong-passcode lockout is per public IP** and refuses even the right passcode while it lasts
@@ -357,7 +354,7 @@ them would double both the cost and the connection risk.
 | Real microphones in Safari, Firefox, Edge and phones | Untested | Present in Chrome on the laptop |
 | Venue network blocking WebSockets | Unknown | Phone hotspot |
 | Concurrent judges using voice | Possible *busy* or *limit reached* | Fallbacks in Step 6/7 |
-| Budget alert (₹1,000/month) | It **emails only; it does not stop spending**. Worst case at the caps is about ₹600/day | Emergency stop (section 9) |
+| Budget alert (₹1,000/month) | It **emails only; it does not stop spending**. Worst case at the caps is about ₹600/day | Emergency stop: turn live voice off |
 | The "29 browser end-to-end tests" and "32 production security checks" from the earlier session | Not in the repository, so not re-run | Replaced by the checks in section 3 |
 
 **Documentation to correct before the next push** (not changed in this pass):
@@ -385,45 +382,11 @@ cd vaanidesk
 cd frontend && node scripts/live-audio-browser-check.mjs     # expect 82/89 until the script is updated
 ```
 
-Production smoke test (read-only; prints no secret):
-
-```bash
-API=https://vaanidesk-api-a725jtsckq-uc.a.run.app
-SITE=https://vaanidesk-gamma.vercel.app
-curl -s $API/health                                                    # {"status":"ok"}
-curl -s -H "Origin: $SITE" $API/api/v1/access                          # passcode_required true, granted false
-curl -s -o /dev/null -w '%{http_code}\n' -H "Origin: $SITE" $API/api/v1/demo/records   # 401
-P="$(gcloud secrets versions access latest --secret vaanidesk-demo-passcode --project gen-lang-client-0036197297)"
-curl -s -H "Origin: $SITE" -H "X-VaaniDesk-Passcode: $P" $API/api/v1/access   # granted true
-unset P
-```
-
 ---
 
 ## 9. Emergency stop and rollback
 
-All of these change production. Run them only on purpose.
-
-```bash
-# Stop all new Gemini spending in about 30 s. The site keeps working without voice. (Creates a new revision.)
-gcloud run services update vaanidesk-api --region us-central1 --project gen-lang-client-0036197297 \
-  --update-env-vars LIVE_VOICE_ENABLED=false
-
-# Undo that instantly by sending traffic back to the verified revision (no rebuild):
-gcloud run services update-traffic vaanidesk-api --region us-central1 --project gen-lang-client-0036197297 \
-  --to-revisions vaanidesk-api-00006-pj5=100
-
-# Shut the backend down completely (the website then shows "could not reach the backend"):
-gcloud run services delete vaanidesk-api --region us-central1 --project gen-lang-client-0036197297
-
-# Frontend rollback (from vaanidesk/frontend): back to the current verified deployment
-npx vercel rollback dpl_5DQGCipeHvJp3RuT3zx7WWtmo6Sj
-```
-
-- **Backend:** `00006` is the only correct backend revision. `00001`–`00005` were test revisions
-  with test settings (for example, `00004` allowed 1 session per hour). **Do not roll back to them.**
-- **Frontend:** the earlier `dpl_Be9DkJALQdsTwuG7uZWtvNNJ3K6G` predates the backend and would not
-  work for judges.
+The commands were removed on 2026-12-17, when the Cloud Run backend was shut down and the Vercel project deleted.
 
 ---
 

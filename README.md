@@ -2,6 +2,10 @@
 
 VaaniDesk is Real Time voice AI assistant designed to help small businesses and field teams in India complete operational tasks hands free. Powered by Google Gemini Live, it enables users to speak naturally in regional Indian languages and mixed language conversations, rather than navigating complex forms or typing into fragmented software systems.
 
+> **Decommissioned on 2026-12-17. There is no live demo.** VaaniDesk was a hackathon project. Its hosted website and
+> backend are offline. The source code, documentation and recorded demo ([VaaniDesk-Demo-v2.mp4](VaaniDesk-Demo-v2.mp4))
+> are kept here as a portfolio project, and it still [runs locally](#quick-start).
+
 > **Status: Phase 1, Milestone 9 — knowledge base.** Design system, responsive app shell, a
 > typed, read-only sample dataset (fictional business "Sharma Traders") served through an async
 > data-access layer, an interactive `/assistant` workspace that **replays recorded sample
@@ -31,7 +35,7 @@ VaaniDesk is Real Time voice AI assistant designed to help small businesses and 
 | Backend  | Python 3.12+, FastAPI, WebSockets (uvicorn), Pydantic v2, pydantic-settings |
 | Data     | Google Cloud Firestore *(planned)*                                          |
 | AI       | Gemini Multimodal Live API, function calling, Gemini Embeddings, Vertex AI Vector Search *(planned)* |
-| Cloud    | Cloud Run, Cloud Storage, Secret Manager *(planned)*                        |
+| Cloud    | Cloud Run, Cloud Storage, Secret Manager *(hosted demo, decommissioned)*    |
 
 ## Repository layout
 
@@ -78,68 +82,36 @@ Full step-by-step instructions (including manual setup without the scripts) are 
 | Frontend only (dev)          | `cd frontend && npm run dev`                                  |
 | Frontend tests (Vitest)      | `cd frontend && npm test`                                     |
 | Frontend lint / types / build | `cd frontend && npm run lint && npm run typecheck && npm run build` |
-| Deploy backend (Cloud Run, billed) | `./scripts/deploy-backend.sh` (passcode-protected; see the script header) |
 
-## Live demo deployment
+## Hosted demo (decommissioned)
 
-| Part     | Where                                                                                     |
-| -------- | ----------------------------------------------------------------------------------------- |
-| Website  | https://vaanidesk-gamma.vercel.app (Vercel project `vaanidesk`, personal Hobby team)        |
-| Backend  | https://vaanidesk-api-a725jtsckq-uc.a.run.app (Cloud Run `vaanidesk-api`, `us-central1`, project `gen-lang-client-0036197297`) |
-| Data     | `gs://gen-lang-client-0036197297-vaanidesk-demo-data/store.json` (private bucket, mounted at `/data`) |
-| Passcode | Secret Manager `vaanidesk-demo-passcode`. Read it with `gcloud secrets versions access latest --secret vaanidesk-demo-passcode` |
+The hosted demo ran in December 2026 and was shut down on 2026-12-17. Nothing is deployed now. This is how it worked:
 
-**For judges:** open the website, choose **Open VaaniDesk** (or go to `/dashboard`), then use any page. No
-passcode is needed: the deployed backend runs with `DEMO_OPEN_ACCESS=true`. For voice, open **Assistant**, press **Start talking**, then
-**Start Gemini session**, allow the microphone, and tap the microphone button to speak (tap again to send) or
-type. A session lasts at most 3 minutes; only one runs at a time.
+| Part     | What it ran on                                                                             |
+| -------- | ------------------------------------------------------------------------------------------ |
+| Website  | Next.js on Vercel                                                                          |
+| Backend  | FastAPI on Cloud Run (`us-central1`), 0 to 1 instance, 1 vCPU / 512 MiB                    |
+| Data     | One JSON store in a private Cloud Storage bucket, mounted at `/data`                       |
+| Passcode | Secret Manager                                                                             |
+| Voice    | Gemini Live on Vertex AI                                                                   |
 
-**Security model.** Locally nothing changes: the demo routes and live voice answer this computer only, with no
-passcode. Deployed (`ENVIRONMENT=production`), every data route and the live socket require the passcode
-(`X-VaaniDesk-Passcode` header; inside the WebSocket subprotocol list for the socket, since browsers cannot set
-socket headers); with no passcode configured they refuse everyone. 10 wrong passcodes from one address in 10
-minutes block that address for 10 minutes. Browser origins are limited to the Vercel site (CORS plus an Origin
-check on the socket), but the passcode is the real gate. `/docs` is off in production.
-`DEMO_OPEN_ACCESS=true` turns the passcode off entirely (anyone on the Vercel site gets in; the Origin check and
-the Gemini session caps below still apply). Deploy with `DEMO_OPEN_ACCESS=true ./scripts/deploy-backend.sh`.
+**Security model.** Locally, the demo routes and live voice answer this computer only, with no passcode. Deployed
+(`ENVIRONMENT=production`), every data route and the live socket require the passcode (`X-VaaniDesk-Passcode`
+header; inside the WebSocket subprotocol list for the socket, since browsers cannot set socket headers); with no
+passcode configured they refuse everyone. 10 wrong passcodes from one address in 10 minutes block that address for
+10 minutes. Browser origins are limited to the configured site (CORS plus an Origin check on the socket), but the
+passcode is the real gate. `/docs` is off in production. `DEMO_OPEN_ACCESS=true` turns the passcode off entirely;
+the Origin check and the Gemini session caps still apply.
 
-**Cost controls.** Cloud Run: 0 to 1 instance (scales to zero when idle), 1 vCPU / 512 MiB. Gemini: one session
-at a time, 180 s each, at most 10 sessions per hour and 30 per day across all users (counted in the bucket, so
-restarts do not reset them), and nothing reaches Gemini until the page's **Start Gemini session** button is
-pressed. Budget alert "VaaniDesk demo": ₹1,000 per month, emails billing admins at 50/75/90/100%. **A budget
-alert does not stop spending.** Each backend log line `Gemini usage: …` records a turn's token counts.
+**Cost controls.** Cloud Run scaled to zero when idle. Gemini was limited to one session at a time, 180 s each, at
+most 10 sessions per hour and 30 per day across all users (counted in the bucket, so restarts did not reset them),
+and nothing reached Gemini until the page's **Start Gemini session** button was pressed. A budget alert emailed the
+billing admins; it did not stop spending. Estimated cost at the time: about ₹7–11 for a complete 3-minute voice
+session, and about ₹0–10 per month idle.
 
-| Estimate (Dec 2026; measured tokens × published list prices, check the Billing page) | Cost |
-| --- | --- |
-| Idle (scaled to zero; bucket, one secret, 3 images) | about ₹0–10 per month |
-| One complete 3-minute Gemini voice session (about 6–8 turns) | about ₹7–11 (short: ₹3; worst case about ₹20) |
-| 10 / 50 / 100 sessions | about ₹70–110 / ₹350–550 / ₹700–1,100 |
-| Daily maximum allowed by the caps (30 sessions) | about ₹300 typical, ₹600 worst case |
-
-**Emergency stop** (stops all new Gemini spending in about 30 seconds; the site keeps working without voice):
-
-```bash
-gcloud run services update vaanidesk-api --region us-central1 --project gen-lang-client-0036197297 \
-  --update-env-vars LIVE_VOICE_ENABLED=false
-# Turn voice back on: same command with LIVE_VOICE_ENABLED=true.
-# Shut the backend down completely (website then shows "could not reach the backend"):
-gcloud run services delete vaanidesk-api --region us-central1 --project gen-lang-client-0036197297
-```
-
-**Redeploy / change / roll back.**
-
-- Backend code: `./scripts/deploy-backend.sh` (rebuilds with Cloud Build; keeps the passcode, bucket and budget).
-  `LIVE_VOICE_MODE=offline ./scripts/deploy-backend.sh` deploys the free typed stand-in for testing.
-- Settings only (no rebuild): `gcloud run services update vaanidesk-api --region us-central1 --update-env-vars
-  LIVE_VOICE_MAX_SESSIONS_PER_DAY=40` (any variable from `backend/.env.example`).
-- New passcode: `DEMO_PASSCODE='…' ./scripts/deploy-backend.sh` (adds a secret version and redeploys).
-- Backend rollback: `gcloud run revisions list --service vaanidesk-api --region us-central1`, then
-  `gcloud run services update-traffic vaanidesk-api --region us-central1 --to-revisions REVISION=100`.
-- Frontend: `cd frontend && npx vercel deploy --prod` (uses the Vercel production variable
-  `NEXT_PUBLIC_API_BASE_URL`; a change to it needs a redeploy). Rollback: `npx vercel rollback` (previous
-  production deployment) or `npx vercel rollback <deployment-id>`.
-- Remove everything: delete the Cloud Run service, the bucket, the secret, the `vaanidesk-backend` service
-  account, the `cloud-run-source-deploy` Artifact Registry repository and the budget.
+**Deploying it again** would need a new Google Cloud project with billing enabled, and would cost money.
+[scripts/deploy-backend.sh](scripts/deploy-backend.sh) is kept for reference. It refuses to run unless you name the
+project and the site, and confirm the cost; see its header.
 
 ## Health endpoints
 

@@ -666,7 +666,8 @@ same for coding agents).
 
 ## Deployment notes
 
-Deployed today (operating instructions: README, *Live demo deployment*):
+Nothing is deployed now. The hosted demo ran as follows until it was decommissioned on 2026-12-17 (README,
+*Hosted demo*):
 
 - Backend: one Cloud Run service, `vaanidesk-api` (`backend/Dockerfile`, built by Cloud Build from
   `scripts/deploy-backend.sh`; `uvicorn app.main:app --port $PORT`). 0 to 1 instance, so the in-process
@@ -674,7 +675,7 @@ Deployed today (operating instructions: README, *Live demo deployment*):
   private Cloud Storage bucket mounted at `/data` (Cloud Storage FUSE); `DEMO_PASSCODE` comes from Secret
   Manager. Caller addresses come from the last `X-Forwarded-For` entry (Google's front end appends it; the
   socket peer is always the same internal proxy).
-- Frontend: Vercel (`npx vercel deploy --prod` from `frontend/`). `NEXT_PUBLIC_API_BASE_URL` is a Vercel
+- Frontend: Vercel, deployed from `frontend/`. `NEXT_PUBLIC_API_BASE_URL` is a Vercel
   production variable, inlined **at build time**. `DemoAccessGate` lays the passcode screen over the
   (inert) app, and the API helpers wait for `accessReady()`, so pages prerender exactly as they do with a
   local backend.

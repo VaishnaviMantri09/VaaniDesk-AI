@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
-# Deploys the VaaniDesk backend to Cloud Run, so the Vercel frontend works without this laptop.
+# Deploys the VaaniDesk backend to Cloud Run. This creates billed Google Cloud resources.
 #
-#   ./scripts/deploy-backend.sh
+# VaaniDesk was decommissioned on 2026-12-17. The script is kept for reference and refuses to run
+# unless the project, the site and the cost are all given on purpose:
+#
+#   PROJECT=my-project FRONTEND_ORIGIN=https://my-site.example ALLOW_BILLED_DEPLOY=yes \
+#     ./scripts/deploy-backend.sh
 #
 # Creates (once) and reuses: a service account with Vertex AI access, a Cloud Storage bucket
 # mounted at /data for the demo store (store.json), the DEMO_PASSCODE secret, and a budget alert.
@@ -11,11 +15,14 @@
 # SESSIONS_PER_HOUR / SESSIONS_PER_DAY billed Gemini sessions (saved in the bucket, so a restart
 # does not reset them). A budget alert only emails: it does not stop spending (see README).
 #
-# Settings (environment variables, all optional):
-#   PROJECT          Google Cloud project       (default: GOOGLE_CLOUD_PROJECT in backend/.env)
+# Required (environment variables; there are no defaults, so nothing is deployed by accident):
+#   PROJECT              Google Cloud project with billing enabled
+#   FRONTEND_ORIGIN      the site allowed to call the backend
+#   ALLOW_BILLED_DEPLOY  yes: you accept that this creates billed resources
+#
+# Optional:
 #   REGION           Cloud Run + bucket region  (default: us-central1)
 #   SERVICE          Cloud Run service name     (default: vaanidesk-api)
-#   FRONTEND_ORIGIN  the site allowed to call it (default: https://vaanidesk-gamma.vercel.app)
 #   DEMO_PASSCODE    set or replace the passcode (default: keep the saved one, or generate one)
 #   DEMO_OPEN_ACCESS true: no passcode needed at all (Origin check and session caps still apply)
 #   LIVE_VOICE_MODE  gemini (billed, the default) or offline (free typed stand-in, for testing)
@@ -26,13 +33,14 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-env_value() { grep -E "^$1=" "$ROOT/backend/.env" 2>/dev/null | tail -1 | cut -d= -f2- || true; }
+if [ "${ALLOW_BILLED_DEPLOY:-}" != "yes" ] || [ -z "${PROJECT:-}" ] || [ -z "${FRONTEND_ORIGIN:-}" ]; then
+  echo "VaaniDesk was decommissioned on 2026-12-17. Nothing was deployed." >&2
+  echo "To deploy it again (billed), set PROJECT, FRONTEND_ORIGIN and ALLOW_BILLED_DEPLOY=yes." >&2
+  exit 1
+fi
 
-PROJECT="${PROJECT:-$(env_value GOOGLE_CLOUD_PROJECT)}"
-PROJECT="${PROJECT:-$(gcloud config get-value project 2>/dev/null)}"
 REGION="${REGION:-us-central1}"
 SERVICE="${SERVICE:-vaanidesk-api}"
-FRONTEND_ORIGIN="${FRONTEND_ORIGIN:-https://vaanidesk-gamma.vercel.app}"
 BUDGET_AMOUNT="${BUDGET_AMOUNT:-1000INR}"
 LIVE_VOICE_MODE="${LIVE_VOICE_MODE:-gemini}"
 SESSIONS_PER_HOUR="${SESSIONS_PER_HOUR:-10}"
@@ -43,10 +51,6 @@ SA_EMAIL="vaanidesk-backend@${PROJECT}.iam.gserviceaccount.com"
 SECRET="vaanidesk-demo-passcode"
 CONTAINER_UID=10001 # the non-root user in backend/Dockerfile
 
-if [ -z "$PROJECT" ]; then
-  echo "No Google Cloud project. Set PROJECT=... or GOOGLE_CLOUD_PROJECT in backend/.env." >&2
-  exit 1
-fi
 step() { printf '\n==> %s\n' "$*"; }
 
 step "Project $PROJECT, region $REGION, service $SERVICE"
